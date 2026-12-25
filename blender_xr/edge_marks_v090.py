@@ -8,6 +8,7 @@ new mesh datablock. Undo/Redo refuses stale topology, selection and flags.
 import hashlib
 import struct
 
+from . import picking
 import bpy
 import bmesh
 
@@ -101,11 +102,13 @@ def _write(context, entry, backwards):
             old, desired = bool(getattr(edge, prop)), (before if backwards else after)
             setattr(edge, prop, desired)
             writes.append((edge, old, desired))
+        picking.invalidate()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     except Exception:
         for edge, old, desired in reversed(writes):
             if edge.is_valid and bool(getattr(edge, prop)) == desired:
                 setattr(edge, prop, old)
+        picking.invalidate()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
         raise
 

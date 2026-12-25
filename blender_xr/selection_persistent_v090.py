@@ -6,6 +6,7 @@ mesh as Blender integer attributes on the selected POINT/EDGE/FACE domain.
 They survive .blend reload and native edit operations. No duplicate mesh
 or proprietary serialized selection object is created.
 """
+from . import picking
 import bmesh
 import bpy
 
@@ -74,6 +75,7 @@ def _set_layer(obj, bm, items, mode, name, values):
             layer = layer_store.new(name)
         for item, value in zip(items, values):
             item[layer] = value
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
 
 

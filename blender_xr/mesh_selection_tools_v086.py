@@ -9,6 +9,7 @@ duplicates, modifiers, custom layers or proprietary object properties.
 import hashlib
 import struct
 
+from . import picking
 import bmesh
 
 from . import input_ownership_v080, menus, mesh, selection, v065
@@ -102,6 +103,7 @@ def _set_selection(obj, mode, indices):
         item.select_set(True)
     bm.select_mode = {mode}
     bm.select_flush_mode()
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
 
 

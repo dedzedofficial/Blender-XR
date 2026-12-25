@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shared selection helpers for Blender XR mesh tools."""
+from . import picking
 import bpy
 import bmesh
 
@@ -28,6 +29,7 @@ def set_mode(context, selection_mode):
         bm = bmesh.from_edit_mesh(obj.data)
         bm.select_mode = {selection_mode}
         bm.select_flush_mode()
+        picking.invalidate()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
 
 
@@ -57,6 +59,7 @@ def restore_indices(obj, selection_mode, indices):
                 item.select_set(True)
     bm.select_mode = {selection_mode}
     bm.select_flush_mode()
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
 
 

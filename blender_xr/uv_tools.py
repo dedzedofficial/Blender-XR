@@ -7,6 +7,7 @@ native unwrap operators are preferred where they are context-safe; deterministic
 fallbacks keep the workflow usable in restricted/background contexts.
 """
 import math
+from . import picking
 import bpy
 import bmesh
 from mathutils import Vector
@@ -40,6 +41,7 @@ def _selected_faces(bm):
 
 
 def _update(obj):
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     obj.data.update()
 

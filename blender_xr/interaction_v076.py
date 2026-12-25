@@ -7,6 +7,7 @@ controller transform. This is deliberately separate from topology tools.
 """
 import math
 
+from . import picking
 import bpy
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
@@ -62,7 +63,8 @@ def ray_element(obj, origin, direction, mode, radius=0.075):
     bm.edges.index_update()
     candidates = []
     if mode == 'VERT':
-        for vert in bm.verts:
+        for index in picking.near_vertices(obj, bm, origin, direction, radius):
+            vert = bm.verts[index]
             if not vert.is_valid or vert.hide:
                 continue
             world = obj.matrix_world @ vert.co
@@ -75,7 +77,8 @@ def ray_element(obj, origin, direction, mode, radius=0.075):
             if distance <= max(radius, along * .013):
                 candidates.append((along, distance, vert.index, world.copy()))
     else:
-        for edge in bm.edges:
+        for index in picking.near_edges(obj, bm, origin, direction, radius):
+            edge = bm.edges[index]
             if not edge.is_valid or edge.hide or any(v.hide for v in edge.verts):
                 continue
             start = obj.matrix_world @ edge.verts[0].co
@@ -456,6 +459,7 @@ def update_transform(context, drag, position, rotation):
         for index, target in updated.items():
             bm.verts[index].co = target
         drag['last_mesh_coords'] = {i: co.copy() for i, co in updated.items()}
+        picking.invalidate()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     elif kind in {'BONE', 'POSE'}:
         _assert_armature_guard(obj, kind, drag['armature_guard'])
@@ -517,6 +521,7 @@ def restore_transform(context, drag):
             raise ValueError('Mesh changed externally; cannot safely restore XR drag')
         for i, co in drag['before'].items():
             bm.verts[i].co = co
+        picking.invalidate()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     elif drag['kind'] == 'BONE':
         _assert_armature_guard(obj, 'BONE', drag['armature_guard'])
@@ -645,6 +650,7 @@ def _apply_history_entry(entry, backwards):
             raise ValueError('Mesh coordinates changed outside XR transform history')
         for i, co in data.items():
             bm.verts[i].co = co
+        picking.invalidate()
         bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     elif kind == 'XR_BONES':
         if obj.type != 'ARMATURE' or obj.mode != 'EDIT':

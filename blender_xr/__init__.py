@@ -12,7 +12,7 @@ from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProp
 from bpy.app.handlers import persistent
 from . import (
     material_uv, materials, mesh, platform_support, preferences, project,
-    quality_v080, recovery_v080, runtime, statistics, status, ui_v076, v052, v075_features,
+    picking, quality_v080, recovery_v080, runtime, statistics, status, ui_v076, v052, v075_features,
 )
 from . import v05, v056, v060, v071
 from . import (
@@ -434,7 +434,7 @@ CLASSES = (
     preferences.BXR_Preferences, BXR_Settings, BXR_OT_session, BXR_OT_stop, BXR_OT_save,
     BXR_OT_tool, BXR_OT_apply_color, BXR_OT_shade, BXR_OT_bridge_command, BXR_PT_panel,
     v071.BXR_OT_quick_layout,
-    *(cls for module in (material_uv, v075_features, quality_v080, recovery_v080, *TOOLS)
+    *(cls for module in (material_uv, v075_features, picking, quality_v080, recovery_v080, *TOOLS)
       for cls in getattr(module, 'CLASSES', ())),
 )
 
@@ -446,10 +446,12 @@ def register():
     bpy.types.VIEW3D_MT_view.append(draw_view_menu)
     bpy.app.handlers.xr_session_start_pre.append(runtime.session_pre)
     bpy.app.handlers.load_pre.append(load_pre)
+    picking.register()
     recovery_v080.register_timer()
 
 
 def unregister():
+    picking.unregister()
     recovery_v080.unregister_timer()
     load_pre()
     try:

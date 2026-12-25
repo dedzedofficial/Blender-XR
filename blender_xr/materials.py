@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shared material helpers for Blender XR."""
 import colorsys
+from . import picking
 import bpy
 import bmesh
 
@@ -177,6 +178,7 @@ def assign_color_to_selected_faces(obj, color):
     for face in faces:
         face.material_index = slot
     obj.active_material_index = slot
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     return material, len(faces), slot
 

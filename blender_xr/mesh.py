@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+from . import picking
 import bpy
 import bmesh
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 
 SELECT_MODES = ('VERT', 'EDGE', 'FACE')
 
@@ -61,6 +61,7 @@ def live_collections(collections):
 
 
 def update(obj):
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=True, destructive=True)
 
 
@@ -109,28 +110,17 @@ def set_selection_mode(context, mode):
 def face_hit(obj, origin, direction):
     """Raycast the editable base cage, ignoring hidden faces."""
     bm = editable(obj)
-    bm.verts.ensure_lookup_table()
-    bm.verts.index_update()
-    bm.faces.ensure_lookup_table()
-    bm.faces.index_update()
-    # BVH polygon indices must refer to the same compact vertex array.
-    # BMesh indices are not guaranteed to be contiguous after edit operations.
-    vertices = [v for v in bm.verts if v.is_valid]
-    vertex_indices = {v: index for index, v in enumerate(vertices)}
-    faces = [f for f in bm.faces
-             if f.is_valid and not f.hide and
-             all(v.is_valid and not v.hide for v in f.verts)]
-    if not faces:
+    tree, indices = picking.faces(obj, bm)
+    if tree is None:
         return None
-    tree = BVHTree.FromPolygons(
-        [v.co.copy() for v in vertices],
-        [[vertex_indices[v] for v in face.verts] for face in faces])
     inv = obj.matrix_world.inverted_safe()
     local_direction = inv.to_3x3() @ direction
     if local_direction.length_squared < 1e-12:
         return None
     hit, _, index, _ = tree.ray_cast(inv @ origin, local_direction.normalized())
-    return (faces[index].index, obj.matrix_world @ hit) if hit is not None else None
+    if hit is None:
+        return None
+    return indices[index], obj.matrix_world @ hit
 
 
 def element_hit(obj, origin, direction, mode='FACE'):
@@ -210,6 +200,7 @@ def select_element(obj, mode, index, additive=False):
         _clear_selection(bm)
     element.select_set(toggled)
     bm.select_flush_mode()
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
 
 
