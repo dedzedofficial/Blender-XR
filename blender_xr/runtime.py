@@ -611,6 +611,33 @@ class Runtime:
         self.axis_drag=(anchor,axis.copy(),value[0],factor,local_axis,name)
         self.status='DRAG '+name+' / RELEASE TO APPLY'
 
+    def initialize_navigation(self, context, state):
+        """Activate the XR action set without dispatching any controller input.
+
+        The outer input router calls this first and then requires neutral
+        controls before the first actionable frame. It is also available to
+        the standalone legacy tick for old Blender integration paths.
+        """
+        if START_ERROR:
+            self.error = START_ERROR
+            self.request_stop = True
+            return False
+        try:
+            ready = state.active_action_set_set(context, actions.SET)
+        except (RuntimeError, TypeError, ValueError, AttributeError) as exc:
+            self.error = 'Controller action activation failed: ' + str(exc)[:160]
+            self.request_stop = True
+            return False
+        if not ready:
+            self.error = 'Controller actions could not be activated'
+            self.request_stop = True
+            return False
+        state.navigation_location = (0, 0, 0)
+        state.navigation_rotation = Quaternion()
+        state.navigation_scale = 1.0
+        self.navigation_initialized = True
+        return True
+
     def tick(self, context):
         now = time.monotonic()
         dt = min(now-self.last_tick, 0.1)
@@ -625,20 +652,23 @@ class Runtime:
                 self.request_stop = True
             return
         if not self.navigation_initialized:
-            if not state.active_action_set_set(context, actions.SET):
-                self.error = 'Controller actions could not be activated'
-                self.request_stop = True
+            if not self.initialize_navigation(context, state):
                 return
-            state.navigation_location = (0, 0, 0)
-            state.navigation_rotation = Quaternion()
-            state.navigation_scale = 1.0
-            self.navigation_initialized = True
         if START_ERROR:
             self.error = START_ERROR
             self.request_stop = True
             return
-        pose = Quaternion(state.controller_aim_rotation_get(context, self.dom))
-        off_pose = Quaternion(state.controller_grip_rotation_get(context, self.off))
+        # The outer router captured and validated both hands once for this
+        # frame. Never mix those validated poses with a later OpenXR read:
+        # tracking may disappear between calls, producing a stale release.
+        validated_poses = getattr(self, '_xr_validated_poses', None)
+        if validated_poses is not None:
+            pose, origin = validated_poses[self.dom][0]
+            off_pose, hand = validated_poses[self.off][1]
+            grip_rot, grip_pos = validated_poses[self.dom][1]
+        else:
+            pose = Quaternion(state.controller_aim_rotation_get(context, self.dom))
+            off_pose = Quaternion(state.controller_grip_rotation_get(context, self.off))
         if pose.magnitude < 0.5 or off_pose.magnitude < 0.5:
             self.cancel_work()
             self.trigger = Button()
@@ -653,11 +683,34 @@ class Runtime:
                 self.bridge.armed = False
             self.status = 'WAITING FOR TRACKED HAND POSES'
             return
-        origin = Vector(state.controller_aim_location_get(context, self.dom))
+        if validated_poses is None:
+            origin = Vector(state.controller_aim_location_get(context, self.dom))
+            hand = Vector(state.controller_grip_location_get(context, self.off))
+            grip_pos = Vector(state.controller_grip_location_get(context, self.dom))
+            grip_rot = Quaternion(state.controller_grip_rotation_get(context, self.dom))
         direction = pose @ Vector((0,0,-1))
-        hand = Vector(state.controller_grip_location_get(context, self.off))
-        viewer = Vector(state.viewer_pose_location)
-        scale = state.viewer_scale if hasattr(state,'viewer_scale') else 1.0
+        # The menu, gizmo and placement tools must share a validated viewer
+        # frame. Invalid headset scale/position must not reach mesh tools.
+        from . import input_safety_v086
+        try:
+            viewer_snapshot = getattr(self, '_xr_validated_viewer', None)
+            if validated_poses is not None:
+                if viewer_snapshot is None:
+                    # Never mix routed controller poses with a later HMD read.
+                    raise ValueError('Validated headset frame is missing')
+                viewer, scale, viewer_rotation = viewer_snapshot
+            elif viewer_snapshot is not None:
+                # An orphaned viewer cache must not be used by a standalone
+                # legacy caller with a different controller sample.
+                raise ValueError('Orphaned headset frame without controllers')
+            else:
+                # Standalone legacy Blender integrations can still tick the
+                # runtime directly, but must validate the entire HMD frame.
+                viewer, scale, viewer_rotation = input_safety_v086.headset_frame(state)
+        except (ValueError, RuntimeError, TypeError, AttributeError, OverflowError):
+            from . import input_ownership_v080
+            input_ownership_v080.cancel_tracking_loss(self)
+            return
         self.menu.position(hand, viewer, scale)
         self.ray = (origin, direction)
         self.hover, self.pointer = self.menu.hit(origin, direction)
@@ -670,7 +723,15 @@ class Runtime:
             target_hit = self.object_hit(context,origin,direction)
             if target_hit:
                 self.target, self.pointer = target_hit
-        if self.bridge:
+        # The outer input router validates one complete two-hand sample.
+        # Reuse it throughout the frame, including gesture/legacy handlers.
+        # Without this, a transient missing bridge packet between two reads
+        # could look like a released trigger and commit a partial transform.
+        validated_controls = getattr(self, '_xr_validated_controls', None)
+        if validated_controls is not None:
+            trigger_value, grab_value = validated_controls[self.dom]
+            off_value, other_grab_value = validated_controls[self.off]
+        elif self.bridge:
             inputs = self.bridge.read()
             if inputs is None:
                 self.cancel_work()
@@ -689,9 +750,20 @@ class Runtime:
             grab_value = actions.read(context, 'grab', self.dom)[0]
             off_value = actions.read(context, 'trigger', self.off)[0]
             other_grab_value = actions.read(context, 'grab', self.off)[0]
+        aux = getattr(self, '_xr_validated_aux', None)
+        if validated_poses is not None and aux is None:
+            # Routed frames must not read optional actions from a later XR
+            # sample: a late menu touch could commit during tracking loss.
+            from . import input_ownership_v080
+            input_ownership_v080.cancel_tracking_loss(self)
+            return
+        if not self.bridge:
             if self.finger_touch:
-                # Holding both touch sensors fires once, until the fingers lift.
-                touch_events = [self.touch_holds[i].update(actions.touch(context, i), now)
+                # Optional touch gestures use the same accepted XR sample as
+                # the controller trigger and grip edge detectors.
+                touches = (aux[0] if validated_poses is not None
+                           else tuple(actions.touch(context, i) for i in range(2)))
+                touch_events = [self.touch_holds[i].update(touches[i], now)
                                 for i in range(2)]
                 if touch_events[self.dom] and (self.transaction or self.grab or self.axis_move):
                     self.cancel_work()
@@ -714,7 +786,9 @@ class Runtime:
         if self.air_grab:
             index = self.air_grab[0]
             held = self.grip.down if index == self.dom else self.other_grip.down
-            self.move_air(state, Vector(state.controller_grip_location_get(context, index)), held)
+            air_position = (validated_poses[index][1][1] if validated_poses is not None
+                            else Vector(state.controller_grip_location_get(context, index)))
+            self.move_air(state, air_position, held)
             return
         if self.transaction:
             if obj != self.transaction.obj or obj.mode != 'EDIT':
@@ -773,8 +847,6 @@ class Runtime:
                 self.axis_move=None;self.axis_drag=None
                 self.status='OBJECT '+('MOVED' if mode=='MOVE' else 'SCALED')
             return
-        grip_pos = Vector(state.controller_grip_location_get(context,self.dom))
-        grip_rot = Quaternion(state.controller_grip_rotation_get(context,self.dom))
         grip_matrix = Matrix.LocRotScale(grip_pos,grip_rot,Vector((1,1,1)))
         if self.grab:
             target, before, inverse_start = self.grab
@@ -833,8 +905,11 @@ class Runtime:
         for index, pressed in ((self.dom, grab_press), (self.off, other_grab_press)):
             if not pressed:
                 continue
-            aim_origin = Vector(state.controller_aim_location_get(context, index))
-            aim_rotation = Quaternion(state.controller_aim_rotation_get(context, index))
+            if validated_poses is not None:
+                aim_rotation, aim_origin = validated_poses[index][0]
+            else:
+                aim_origin = Vector(state.controller_aim_location_get(context, index))
+                aim_rotation = Quaternion(state.controller_aim_rotation_get(context, index))
             if aim_rotation.magnitude < 0.5:
                 continue
             aim_direction = aim_rotation @ Vector((0,0,-1))
@@ -842,7 +917,10 @@ class Runtime:
                 continue
             hit = self.object_hit(context, aim_origin, aim_direction)
             if hit is None and self.settings.grab_air:
-                self.air_grab = (index, Vector(state.controller_grip_location_get(context, index)))
+                air_start = (validated_poses[index][1][1].copy()
+                             if validated_poses is not None else
+                             Vector(state.controller_grip_location_get(context, index)))
+                self.air_grab = (index, air_start)
                 self.status = 'GRAB AIR TO MOVE'
                 return
             if index == self.dom and self.tool == 'MOVE' and hit:
@@ -859,10 +937,29 @@ class Runtime:
                 self.status = 'GRAB OBJECT'
                 return
         # Always the physical LEFT stick, independent of dominant-hand choice.
-        stick = (0, 0) if self.bridge else actions.read(context,'stick',0)
-        right = (0,0) if self.bridge else actions.read(context,'stick',1)
-        boosted = self.settings.fast_flight or (not self.bridge and actions.boost(context))
-        delta = flight_delta(Quaternion(state.viewer_pose_rotation),stick,right[1],dt,
+        # A missing/non-finite thumbstick is not valid movement input. Trigger
+        # and grip have already been validated; abandon this locomotion frame
+        # rather than passing NaN coordinates into the OpenXR navigation pose.
+        if self.bridge:
+            stick, right = (0.0, 0.0), (0.0, 0.0)
+        else:
+            from . import input_safety_v086
+            try:
+                stick_snapshot = getattr(self, '_xr_validated_sticks', None)
+                if stick_snapshot is not None:
+                    stick, right = stick_snapshot
+                else:
+                    stick = input_safety_v086.stick_axes(
+                        actions.read(context, 'stick', 0))
+                    right = input_safety_v086.stick_axes(
+                        actions.read(context, 'stick', 1))
+            except (ValueError, TypeError, RuntimeError, IndexError, AttributeError):
+                self.status = 'THUMBSTICK UNAVAILABLE / MOVEMENT PAUSED'
+                return
+        boosted = self.settings.fast_flight or (
+            not self.bridge and (aux[1] if validated_poses is not None
+                                 else actions.boost(context)))
+        delta = flight_delta(viewer_rotation,stick,right[1],dt,
                              self.settings.move_speed*(4 if boosted else 1),scale,
                              self.settings.fly_mode)
         if delta.length:
@@ -871,5 +968,5 @@ class Runtime:
                                    self.settings.turn_angle,self.settings.turn_speed)
         if angle:
             # Include this tick's translation in the pivot to keep the head fixed.
-            pivot = Vector(state.viewer_pose_location) + delta
+            pivot = viewer + delta
             turn_view(state,angle,self.base_origin,pivot)

@@ -1,4 +1,8 @@
-# Mesh XR v0.8.0 (development alpha)
+# Mesh XR v0.8.5 (development alpha)
+
+**Development roadmap:** [one-page release plan](ROADMAP.md) · [0.8.5 completion checklist](V0_8_5_PLAN.md). Version 0.8.5 is not yet released.
+
+**Local build and regression checks:** GitHub Actions workflows were removed to keep this a local-first desktop project. On Windows run `./dev-local.ps1 -Build -BlenderPath 'C:\\Program Files\\Blender Foundation\\Blender 4.5\\blender.exe'` to test Python, verify the ZIP and execute all Blender integration scripts. Repeat with the other supported Blender versions. See [local publishing and release gates](PUBLISHING.md). These checks do not replace physical headset validation.
 
 **Mac desktop support:** Mesh XR v0.8 adds macOS **Apple Silicon** and **Intel** compatibility to the existing Windows x64 / Linux x64 add-on. Intel Macs require Blender 4.5 LTS or earlier; Apple Silicon Macs can use current Blender. macOS VR remains experimental and needs a compatible OpenXR runtime. No iOS/iPadOS or standalone mobile app is planned. See [macOS compatibility](PLATFORM_COMPATIBILITY.md).
 
@@ -38,6 +42,167 @@ Input State, Scene Pulse, read-only Weight Probe and the articulated/radial
 interface. A successful automated package build is not hardware VR
 certification.
 
+
+## v0.8.6 selected-mesh reflection development preview
+
+**Mesh Edit → More → Options → Reflect** mirrors selected native vertices
+across the X, Y or Z plane without duplicating geometry or adding a
+modifier. Choose **Local / World** to change the coordinate frame and
+**Median / Cursor** to choose the reflection plane's position. The cursor
+uses Blender's native 3D cursor. World reflection accounts for rotated and
+non-uniformly scaled object transforms.
+
+Each real change is one guarded XR-local mesh Undo/Redo transaction;
+no-op operations leave history unchanged. Reflections reverse the shape of
+the selected coordinates, but do not change mesh topology, face winding or
+materials. Use a Mirror modifier if duplicate symmetric geometry is wanted.
+Creator-owned testing remains pending.
+
+## v0.8.6 precision mesh snapping development preview
+
+From **Mesh Edit → More → Options → Snap**, snap selected native Blender
+vertices, edges or faces to world/local tool-step grids. **Local Grid**
+and **World Grid** snap each selected vertex independently (which may change
+shape); **Local Centre** and **World Centre** move the selection *as a group*
+to the closest grid intersection without changing its internal proportions.
+**To 3D Cursor**, **To Object Origin** and **To World Origin** also preserve
+the shape while moving the selection's centre to the chosen native reference.
+
+Grid spacing follows the existing **Step +/−** control (or the presets
+under Axis Nudge). World-space operations correctly account for rotated,
+scaled objects using the full object transform. Every actual change is
+recorded as one existing guarded XR mesh snapshot for Undo/Redo; a no-op
+adds no history. The tool never changes UV layers, modifiers, object
+transforms or user files, and does not create new mesh copies in the scene.
+
+The branch is **source-implemented, awaiting creator-owned testing**.
+
+## v0.8.6 edge-loop and edge-ring selection development preview
+
+In **Mesh Edit Mode → Edge Select**, use **More → Options → Selection →
+Edge Flows**. **Edge Loop** follows an unbroken path through regular quad
+vertices. **Edge Ring** follows the opposite edge across successive quad
+faces. The additional **Boundary Chain**, **Seam Chain** and **Sharp Chain**
+actions trace connected open-boundary, native UV seam and hard-shaded
+edge markings, stopping rather than branching at ambiguous junctions.
+
+The implementation deliberately stops when encountering mesh poles,
+triangles, non-manifold ambiguities or hidden geometry. Every operation
+starts from selected visible edges, adds the traversed result to the current
+edge selection, and records the normal XR-local selection Undo/Redo history
+with its existing connectivity/visibility checks. It does not change mesh
+topology, create duplicate elements or require Blender editor operators.
+
+This is source implementation only. Creator testing is still required.
+
+## v0.8.6 native Flatten / Align to Plane development preview
+
+From **Mesh Edit → More → Options → Flatten**, choose **X**, **Y** or
+**Z** to flatten the selected Blender geometry onto a plane without
+changing object transforms or mesh topology. The same tool works for
+vertices selected directly, or vertices implied by selected edges/faces.
+
+Choose **Local** to align in editable mesh coordinates or **World**
+to align on an actual world axis, even when the object has a rotated or
+non-uniformly scaled transform. Choose the reference for that plane:
+**Centre** (average coordinate), **Minimum**, **Maximum**, or the
+native **3D Cursor**. An action only changes selected vertex positions;
+unselected vertices, modifiers, UVs and the object's transform are left
+alone. Every real edit creates an existing guarded XR mesh snapshot for
+Undo/Redo; a no-op does not create history.
+
+This is development source code, not a tested or released headset feature.
+The project owner retains all Blender, Windows and controller testing.
+
+## v0.8.6 native mesh-selection tools development preview
+
+In **Mesh Edit Mode**, open **More → Options → Selection** from the XR
+wrist/radial controls. **Select All**, **None**, **Invert**, **Linked**,
+**Grow**, **Shrink**, **Mesh Boundary**, **Non-Manifold**, **Loose** and
+**Sharp** operate directly on Blender's native BMesh vertex, edge or
+face selection (according to the current mode). Linked finds connected
+components, Grow adds one ring, and Shrink contracts a selected region.
+Boundary and non-manifold commands find open topology and topology that
+does not have exactly two attached faces. Loose and Sharp apply in
+vertex/edge modes; they report an explanatory error in face mode.
+
+Every completed selection change forms one **XR-local Undo/Redo** action,
+and undo refuses to restore indices if the original mesh identity,
+connectivity, element visibility, selection mode, or expected selection
+state changed outside XR. The previous selection is not cleared until the
+entire proposed destination has passed validation. The existing geometry
+modelling commands are preserved; their formerly named **Step** submenu
+is now **Options**, containing Step +/−, Precision Pick, Axis Nudge
+and Selection. No mesh data duplicates, modifiers, hidden custom properties
+or external assets are created by these selection actions.
+
+Source-implemented as a stacked development draft. Blender, Windows and
+headset verification remain the owner's responsibility.
+
+## v0.8.6 controller recovery development preview
+
+Controller actions are now activated before the first XR input frame; fresh
+sessions require **two complete neutral trigger/grip snapshots** before
+accepting a new edit. When either controller loses tracking, a trigger/grip
+sample is missing or non-finite, or competing XR gestures conflict, the
+runtime cancels the active edit and requires a deliberate release/rearm.
+An incomplete input sample is **never treated as a trigger release** or as
+permission to apply a transform. A validated two-hand snapshot is reused
+through the legacy selection and direct-transform handlers in each frame.
+
+The same recovery gate also protects exclusive modifier previews, Curve
+point placement, Light aiming and texture-paint strokes, which bypass the
+normal radial input path while editing. Their shared controller sampler now
+uses validated per-frame data; malformed thumbsticks cannot move or rotate
+the viewer. New nested Scene Hierarchy, Precision Pick and Axis Nudge menus
+also remain reachable through the radial controller navigation.
+
+This is **source implementation awaiting creator testing**, not a verified
+Blender/SteamVR/Quest release. The creator owns all software and hardware
+testing and release acceptance.
+
+## v0.8.6 exact-step movement development preview
+
+In Mesh Edit Mode choose **More → Step → Axis Nudge**, or in Object
+Mode choose **Creator → Layout → Axis Nudge**. Move along **X, Y, or Z**
+with one deliberate fixed displacement per button press. Switch between
+**World** and **Local** coordinates. Quick distance buttons set the same
+native Blender tool step to **0.001, 0.01, 0.1 or 1 Blender unit**,
+nominally 1 mm, 1 cm, 10 cm or 1 m when one Blender unit is one metre.
+
+In Edit Mode, the nudge changes selected native vertices (including those
+selected via edges/faces) without moving the object origin, and records a
+native mesh XR Undo/Redo transaction. In Object Mode, it moves the active
+unparented, unconstrained, unanimated local mesh with an XR Undo/Redo entry.
+Both operations refuse unsafe linked/locked objects. Local mesh-vertex steps
+use local mesh units; global steps are true world-space distances even on
+scaled objects. The system never needs a live controller drag to move a
+fixed distance.
+
+Source implementation only; actual Blender, Windows and controller testing
+remains the creator's responsibility.
+
+## v0.8.6 precision selection development preview
+
+In **Mesh Edit Mode**, open **More → Step → Precision** to enable an optional
+controller-ray picker for vertices and edges. Choose **Narrow (12 mm)**,
+**Normal (30 mm)**, **Wide (70 mm)** or **Extra Wide (120 mm)**. The radius
+is measured in Blender world units (assuming 1 Blender unit = 1 metre).
+**Front / Through** controls whether geometry behind the first visible
+surface can be picked. With **Select** active, aim at an element and press
+trigger. **Next Hit** and **Previous Hit** cycle the candidates under that
+recorded ray, rechecking the current mesh instead of reusing stale elements.
+Cycle chooses one element; ordinary additive selection remains available
+with controller modifiers. Face selection and all other tools keep the
+existing behavior. The preference is session-local, off until enabled,
+and does not create any proprietary mesh data.
+
+This is source-implemented development work in a stacked draft branch. It
+has not received Blender, Windows, headset or controller acceptance testing.
+
+## v0.8.6 hierarchy development preview
+
+From **Creator → Scene Hierarchy**, choose a Blender object and use **Parent** or **Children** to move through actual native Blender parent relationships. **Rename** opens a controller keyboard: **More Keys** switches pages, **Lowercase/Uppercase** changes typed letter case, **Delete/Clear** edits the proposed name, and **Save/Cancel** commits or discards it. Names must be unique, no longer than 63 UTF-8 bytes and belong to a visible unlocked local object. If earlier Mesh XR undo/redo entries exist, the interface asks before clearing them; rename itself can then be undone with XR Undo. No object name changes while typing. Development feature; physical/headset acceptance belongs to the tester.
 
 ## New in 0.8 alpha 2 — for testing
 
@@ -237,6 +402,13 @@ Object Mode includes a dedicated **Delete Object** action. This is intentionally
 
 **Quick Layout (new):** In Object Mode, select two or more mesh objects and keep the reference object active. Open **Object Tools → Layout** in VR, or **Model → Quick Layout** on the desktop. **Align X/Y/Z** moves selected origins to the active object's origin along that world axis; the active object stays in place. With three or more objects, **Space X/Y/Z** evenly distributes origins along the axis between the two outermost selected objects. Rotation, scaling, mesh geometry, UVs, modifiers, materials and rigging stay untouched. VR actions use one grouped Undo/Redo entry. Linked, locked, constrained and parented objects are rejected rather than moved unpredictably. The feature uses object origins, not bounding-box edges.
 
+## Experimental controller-drawn Curves (development preview)
+
+Open **Shapes → Curve → Draw Path**. Release the dominant Trigger to arm the stroke, then hold it and move the controller grip through the scene. Releasing Trigger shows an orange GPU-only preview. **Confirm** creates one editable native 3D Bézier spline, **Close Path** toggles a cyclic spline, and **Cancel** discards the preview. No Curve datablock or helper object is created before confirmation.
+
+The stroke uses the validated controller grip pose, filters very short samples, applies a light smoothing pass and is capped at 128 points. Creation is one Mesh XR Undo/Redo entry; the Curve is saved as ordinary Blender data and can be edited with the existing Curve point/handle tools. Tracking loss cancels an unfinished stroke and uses the existing neutral-input rearm.
+
+This is a **draft development-branch feature in [PR #171](https://github.com/dedzedofficial/Blender-XR/pull/171)**, not part of a published release. Blender-version regression execution and real Quest 3/SteamVR acceptance remain outstanding. See [controller-drawn Curve authoring](docs/CURVE_STROKE_AUTHORING_V090.md) for the detailed workflow and safety boundaries.
 
 Use **Travel** for Fly/Walk, Turbo, Faster/Slower, Snap/Smooth turning and Reset View. The left stick controls movement and the right stick handles turning and vertical travel.
 

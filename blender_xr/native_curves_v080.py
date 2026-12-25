@@ -111,12 +111,21 @@ def _world_position(session, context):
     if ray is None:
         raise ValueError('Point the dominant controller at the scene')
     origin, direction = (Vector(ray[0]), Vector(ray[1]))
+    if not all(math.isfinite(v) for v in (*origin, *direction)):
+        raise ValueError('Controller aim contains invalid coordinates')
     if direction.length < .5:
         raise ValueError('Controller aim pose is not ready')
     distance = float(session.settings.placement_distance)
     scale = float(getattr(getattr(context.window_manager, 'xr_session_state', None),
                           'viewer_scale', 1.0))
-    return origin + direction.normalized() * distance * max(.01, scale)
+    if not math.isfinite(distance) or distance <= 0.0:
+        raise ValueError('Curve placement distance must be positive and finite')
+    if not math.isfinite(scale) or scale <= 0.0:
+        raise ValueError('XR viewer scale is invalid')
+    result = origin + direction.normalized() * distance * scale
+    if not all(math.isfinite(v) for v in result):
+        raise ValueError('Curve position is outside valid coordinate range')
+    return result
 
 
 def _create(session, context):
@@ -234,11 +243,19 @@ def _edit(session, context, action, world=None):
         _restore(obj, before)
         raise
     after = _state(obj)
-    if not _float_equal(before, after):
-        session.history.push(('XR_CURVE_EDIT', obj.name, obj.data.name,
-                              obj, obj.data, before, after))
+    changed = not _float_equal(before, after)
+    if changed:
+        try:
+            session.history.push(('XR_CURVE_EDIT', obj.name, obj.data.name,
+                                  obj, obj.data, before, after))
+        except Exception:
+            # A history failure cannot strand a saved-looking edit with no
+            # reversible operation in the XR session.
+            _restore(obj, before)
+            session._xr_curve_index = index
+            raise
     _page(session, context, session.menu.page)
-    return not _float_equal(before, after)
+    return changed
 
 
 def _arm(session, context, action):
@@ -266,19 +283,18 @@ def _input_sample(session, context):
     state = context.window_manager.xr_session_state
     if state is None or not bpy.types.XrSessionState.is_running(context):
         raise ValueError('XR tracking ended while placing a Curve point')
-    pose = Quaternion(state.controller_aim_rotation_get(context, session.dom))
-    if pose.magnitude < .5:
-        raise ValueError('Controller tracking lost while placing a Curve point')
-    if getattr(session, 'bridge', None) is not None:
-        sample = session.bridge.read()
-        if sample is None:
-            raise ValueError('Finger input lost while placing a Curve point')
-        held = float(sample[session.dom][0])
-        cancel = float(sample[session.off][0]) >= .6
-    else:
-        held = float(actions.read(context, 'trigger', session.dom)[0])
-        cancel = float(actions.read(context, 'trigger', session.off)[0]) >= .6
-    origin = Vector(state.controller_aim_location_get(context, session.dom))
+    from . import input_safety_v086
+    # Specialized edit handlers run after guard_specialized_frame has
+    # validated both hands. Reuse its exact pose and button sample so a
+    # second OpenXR read cannot move a point after tracking has dropped.
+    poses = getattr(session, '_xr_validated_poses', None)
+    sample = getattr(session, '_xr_validated_controls', None)
+    if not poses or session.dom not in poses or sample is None:
+        raise ValueError('Validated controller frame is missing')
+    pose, origin = poses[session.dom][0]
+    input_safety_v086.validate_pose(pose, origin)
+    held = sample[session.dom][0]
+    cancel = sample[session.off][0] >= .6
     direction = pose @ Vector((0, 0, -1))
     return held >= .6, cancel, origin, direction
 
@@ -429,24 +445,34 @@ def install_pages():
 def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_native_curves_patched', False):
         return
+    from . import curve_stroke_v090
     _patch_history()
     install_pages()
+    curve_stroke_v090.install_pages()
     previous_command = Runtime.command
     previous_tick = Runtime.tick
     previous_cancel = Runtime.cancel_work
 
     def cancel_work(self):
+        curve_stroke_v090.cancel(self)
         _cancel_pending(self)
         return previous_cancel(self)
 
     def tick(self, context):
+        if curve_stroke_v090.handle_tick(self, context):
+            return
         if (getattr(self, '_xr_curve_pending', None) is not None or
                 getattr(self, '_xr_curve_release_required', False)):
+            from . import input_safety_v086
+            if not input_safety_v086.guard_specialized_frame(self, context):
+                return
             _capture_tick(self, context)
             return
         return previous_tick(self, context)
 
     def command(self, context, action):
+        if curve_stroke_v090.handle_command(self, context, action):
+            return
         menu = getattr(self, 'menu', None)
         if menu is None:
             return previous_command(self, context, action)

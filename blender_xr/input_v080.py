@@ -5,7 +5,7 @@ When a radial menu is active this wrapper does NOT dispatch the legacy XR
 tick: locomotion, turning, picking and editing cannot run underneath the menu.
 """
 from mathutils import Vector, Quaternion
-from . import actions, radial_logic_v080, input_ownership_v080
+from . import actions, radial_logic_v080, input_ownership_v080, input_safety_v086
 
 
 def patch_runtime(Runtime):
@@ -19,7 +19,19 @@ def patch_runtime(Runtime):
         old_init(self, *args, **kwargs)
         self.radial = radial_logic_v080.RadialState()
         self.hand_controls = ((0., 0.), (0., 0.))
+        self._xr_validated_controls = None
+        self._xr_validated_poses = None
+        self._xr_validated_sticks = None
+        self._xr_validated_viewer = None
+        self._xr_validated_aux = None
+        self._xr_motion_sample = None
+        self._xr_rearm_pose = None
+        self._xr_rearm_rotations = None
         self.radial_supported = True
+        self._xr_neutral_count = 0
+        # A fresh runtime instance is the only safe reset for a failed
+        # native-data rollback. Reconnecting controllers alone is not.
+        self._xr_rollback_blocked = False
 
     def configure(self):
         old_configure(self)
@@ -29,103 +41,97 @@ def patch_runtime(Runtime):
                 xr.show_controllers = False
 
     def tick(self, context):
+        # This snapshot is valid for only the current outer XR frame. Legacy
+        # handlers reuse it so a second read cannot invent a trigger release.
+        self._xr_validated_controls = None
+        self._xr_validated_poses = None
+        self._xr_validated_sticks = None
+        self._xr_validated_viewer = None
+        self._xr_validated_aux = None
+        if (getattr(self, '_xr_rollback_blocked', False) or
+                getattr(getattr(self, 'history', None),
+                        '_xr_mesh_rollback_blocked', False)):
+            self._xr_rollback_blocked = True
+            self._xr_rearm_required = True
+            self.status = 'XR ROLLBACK BLOCKED / REVIEW SCENE / RESTART XR'
+            return
         state = context.window_manager.xr_session_state
+        import bpy
+        if not isinstance(context, bpy.types.Context):
+            # Preserve compatibility with lightweight non-Blender proxies.
+            return old_tick(self, context)
         try:
             running = (state is not None and
-                       __import__('bpy').types.XrSessionState.is_running(context))
-        except (TypeError, RuntimeError, ValueError):
-            # Blender's older regression tests intentionally provide a
-            # lightweight simulated context, not a native bpy.Context.
-            return old_tick(self, context)
+                       bpy.types.XrSessionState.is_running(context))
+        except (TypeError, RuntimeError, ValueError, AttributeError):
+            input_ownership_v080.cancel_session_loss(self)
+            return
         if not running:
             # A stopped session can bypass pose-loss handling entirely.
             # Roll back every live mutation, not just the paint brush.
-            cancelled = input_ownership_v080.cancel_session_loss(self)
-            if hasattr(self, 'radial') and not cancelled:
-                self.radial.reset(require_release=True)
-            return old_tick(self, context)
+            input_ownership_v080.cancel_session_loss(self)
+            # Never forward a stopped OpenXR frame into the legacy tick.
+            # That path can read stale button edges and accidentally commit
+            # an interrupted transform as if the controller were released.
+            self._xr_validated_controls = None
+            return
+        if (not getattr(self, 'navigation_initialized', False)
+                and hasattr(self, 'initialize_navigation')):
+            # The action set must be activated before querying trigger/grip
+            # states. Activate once, then require two neutral frames; never
+            # interpret startup-held buttons as a first edit or menu press.
+            if not self.initialize_navigation(context, state):
+                return
+            self._xr_rearm_required = True
+            self._xr_neutral_count = 0
+            self.status = 'XR CONTROLLERS READY / RELEASE TRIGGERS AND GRIPS'
+            return
 
-        # Tracking-loss rearm: after a lost pose, do not act upon a still-held
-        # trigger/grip when the controller comes back into range.
-        try:
-            dom_pose = Quaternion(state.controller_aim_rotation_get(context, self.dom))
-            off_pose = Quaternion(state.controller_grip_rotation_get(context, self.off))
-            if dom_pose.magnitude < .5 or off_pose.magnitude < .5:
-                input_ownership_v080.cancel_tracking_loss(self)
-                return
-        except (RuntimeError, TypeError, ValueError):
-            input_ownership_v080.cancel_tracking_loss(self)
+        # The shared router preflight now owns pose, button, stick, conflict
+        # and rearm validation for every controller frame. Specialized XR
+        # editing wrappers call the same function before intercepting tick.
+        if not input_safety_v086.preflight_controller_frame(self, context):
             return
-        # The pure owner diagnostic is also a runtime safety invariant:
-        # overlapping legacy handlers must be rolled back before either
-        # receives another sample, never merely reported as CONFLICT.
-        if input_ownership_v080.cancel_conflict(self):
-            return
-        if getattr(self, '_xr_rearm_required', False):
-            try:
-                if self.bridge is None:
-                    values = [actions.read(context, control, hand)[0]
-                              for hand in (0, 1) for control in ('trigger', 'grab')]
-                else:
-                    sample = self.bridge.read()
-                    values = ([v for pair in sample for v in pair]
-                              if sample is not None else [1.0])
-                if any(float(v) >= .25 for v in values):
-                    self.status = 'RELEASE TRIGGER AND GRIP TO REARM'
-                    return
-            except (RuntimeError, TypeError, ValueError, IndexError):
-                self.status = 'WAITING FOR CONTROLLER INPUT'
-                return
-            self._xr_rearm_required = False
-            self.trigger.update(0.0)
-            self.off_trigger.update(0.0)
-            self.grip.update(0.0)
-            self.other_grip.update(0.0)
-            self.status = 'CONTROLS REARMED'
-        # Collect one consistent, visual controller sample. Menu acquisition
-        # uses the exact same physical offhand index as the trigger.
-        if self.bridge:
-            self.hand_controls = ((0., 0.), (0., 0.))
-        else:
-            try:
-                values = tuple((float(actions.read(context, 'trigger', h)[0]),
-                                float(actions.read(context, 'grab', h)[0]))
-                               for h in (0, 1))
-                self.hand_controls = values
-            except (ValueError, RuntimeError, IndexError, TypeError):
-                self.hand_controls = ((0., 0.), (0., 0.))
 
         if (getattr(self.settings, 'menu_style', 'CLASSIC') != 'RADIAL'
                 or self.bridge is not None):
             self.radial_supported = self.bridge is None
             if self.radial.active:
-                self.radial.reset()
+                self.radial.reset(require_release=True)
+                self._xr_rearm_required = True
+                self._xr_neutral_count = 0
+                self._xr_rearm_pose = None
+                self._xr_rearm_rotations = None
+                input_ownership_v080.reset_touch_holds(self)
+                self.status = 'MENU MODE CHANGED / RELEASE CONTROLS'
+                return
             return old_tick(self, context)
 
         # A single shared rule now owns arbitration for radial capture,
         # recovery guards and the in-headset input diagnostic.
         blocked = input_ownership_v080.owner(self) != 'IDLE'
         try:
-            off_pose = Quaternion(state.controller_grip_rotation_get(context, self.off))
-            off_position = Vector(state.controller_grip_location_get(context, self.off))
-            if off_pose.magnitude < .5:
-                if self.radial.active:
-                    input_ownership_v080.cancel_tracking_loss(self)
-                    self.status = 'RADIAL CANCELLED / TRACKING LOST / RELEASE CONTROLS'
-                    return
-                return old_tick(self, context)
-            off_held = bool(actions.read(context, 'trigger', self.off)[0] > .55)
-            off_stick = tuple(float(v) for v in actions.read(context, 'stick', self.off))
-            if len(off_stick) != 2:
-                raise ValueError('No thumbstick axes available')
-            self.radial_supported = True
-        except (ValueError, RuntimeError, IndexError, TypeError):
-            if self.radial.active:
-                input_ownership_v080.cancel_tracking_loss(self)
-                self.status = 'RADIAL CANCELLED / INPUT LOST / RELEASE CONTROLS'
-                return
-            self.radial_supported = False  # Restore the classic ray menu.
-            return old_tick(self, context)
+            off_pose, off_position = self._xr_validated_poses[self.off][1]
+            off_held = self.hand_controls[self.off][0] > .55
+            raw_stick = self._xr_validated_sticks[self.off]
+        except (RuntimeError, ValueError, IndexError, TypeError, AttributeError):
+            # A missing stick action is not a neutral stick. Do not silently
+            # fall through to legacy interaction with partially read inputs.
+            input_ownership_v080.cancel_tracking_loss(self)
+            self.radial_supported = False
+            self.status = ('XR ROLLBACK BLOCKED / REVIEW SCENE / RESTART XR'
+                           if getattr(self, '_xr_rollback_blocked', False) else
+                           'OFFHAND INPUT LOST / RELEASE CONTROLS')
+            return
+        try:
+            off_stick = input_safety_v086.stick_axes(raw_stick)
+        except ValueError:
+            input_ownership_v080.cancel_tracking_loss(self)
+            self.status = ('XR ROLLBACK BLOCKED / REVIEW SCENE / RESTART XR'
+                           if getattr(self, '_xr_rollback_blocked', False) else
+                           'INVALID THUMBSTICK / RELEASE CONTROLS')
+            return
+        self.radial_supported = True
 
         capture = self.radial.active or (off_held and not blocked)
         if not capture:
@@ -134,14 +140,21 @@ def patch_runtime(Runtime):
 
         # Reuse the world-space menu's original offhand-facing placement, but
         # never let the dominant controller decide radial wedges.
-        viewer = Vector(state.viewer_pose_location)
-        scale = float(getattr(state, 'viewer_scale', 1.0))
+        try:
+            viewer_snapshot = getattr(self, '_xr_validated_viewer', None)
+            if viewer_snapshot is None:
+                raise ValueError('Validated headset frame is missing')
+            viewer, scale, _viewer_rotation = viewer_snapshot
+        except (RuntimeError, TypeError, ValueError, OverflowError, AttributeError):
+            input_ownership_v080.cancel_tracking_loss(self)
+            self.status = ('XR ROLLBACK BLOCKED / REVIEW SCENE / RESTART XR'
+                           if getattr(self, '_xr_rollback_blocked', False) else
+                           'VIEWER TRACKING LOST / RELEASE CONTROLS')
+            return
         self.menu.position(off_position, viewer, scale)
         self.menu.visible = True
-        self.ray = (
-            Vector(state.controller_aim_location_get(context, self.dom)),
-            Quaternion(state.controller_aim_rotation_get(context, self.dom))
-            @ Vector((0., 0., -1.)))
+        aim_rotation, aim_location = self._xr_validated_poses[self.dom][0]
+        self.ray = (aim_location.copy(), aim_rotation @ Vector((0., 0., -1.)))
         self.pointer = None
         self.hover = None
         self.target = None

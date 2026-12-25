@@ -1,5 +1,26 @@
 # Mesh XR changelog
 
+## v0.9.0 development — controller-drawn native Curves (unreleased)
+
+- Added a dominant-controller grip stroke workflow to the existing Shapes → Curve menu.
+- Added a GPU-only preview with explicit Confirm, Close Path and Cancel; no scene data is created before confirmation.
+- Creates a native editable 3D Bézier spline with smoothing, a 128-point cap and one existing XR Curve creation history entry.
+- Added scene/selection fingerprint checks, offhand cancellation, tracking-loss cancellation and neutral-input rearm.
+- Added Blender integration coverage for sampling, jitter filtering, stale-selection refusal, preview cancellation, Undo/Redo and .blend save/reopen.
+- **Not yet validated:** the new Blender integration test has not been run in this session; Blender 4.2/4.5/5.0/5.2 and Quest 3/SteamVR acceptance remain outstanding. This is draft branch code, not a release.
+
+## 0.8.5 completion branch — unreleased
+
+- Wrist hierarchy search, native Curve modifier references and signed axes.
+- Separate selected geometry and Extract Copy with retained sources.
+- Fix vertex-group definitions/locks missing from reconstructed Join/Separate redo outputs.
+- Headset HEX keypad, RGB controls and HSV wheel in the existing colour studio.
+- Native light-temperature presets and explicit editable 24-frame flicker animation.
+- Consolidated roadmap with honest implementation/release status and preserved historical ideas.
+- Development runtime, manifest, installer and release notes now identify 0.8.5; stable publication remains blocked until acceptance.
+- Added Mirror/Array/Curve Preview, Apply/Cancel, atomic history, exclusive input capture and tracking-loss rollback.
+- Fixed manual validation skipping the extension-preview job and removed hard-coded 0.8.0 artifact paths.
+
 ## v0.8.0 — alpha 2 safety, precision and diagnostics test build
 
 - Added opt-in controller-hand position calibration (X/Y/Z offsets, hand size and reset) with persisted local settings; visual-only, never moves scene geometry or the editing ray.
