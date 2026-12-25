@@ -186,15 +186,7 @@ class BXR_OT_quad_grid(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_select_similar_v090._DIAGNOSTICS
-    buttons = tuple(menus.PAGES[parent])
-    if not buttons or buttons[-1][1] != 'BACK':
-        raise ValueError('Quad Grid needs Mesh Diagnostics menu')
-    if not any(action == _ENTRY for _label, action in buttons):
-        buttons = buttons[:-1] + (('QUAD GRID', _ENTRY), buttons[-1])
-    if len(buttons) > 12:
-        raise ValueError('Mesh Diagnostics is full; cannot add Quad Grid')
-    menus.PAGES[parent] = buttons
+    menus.add_entry(mesh_select_similar_v090._DIAGNOSTICS, 'QUAD GRID', _ENTRY)
     menus.PAGES[_PAGE] = (('PREVIEW GRID', _PREVIEW), ('BACK', 'BACK'))
     menus.PAGES[_CONFIRM_PAGE] = (
         ('MAKE 4 QUADS', _COMMIT),

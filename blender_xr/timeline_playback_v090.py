@@ -97,15 +97,8 @@ class BXR_OT_timeline_playback(bpy.types.Operator):
 
 
 def install_pages():
-    current = tuple(menus.PAGES[timeline_v090._PAGE])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('Native Timeline wrist layout is missing')
-    if not any(action == _TOGGLE for _label, action in current):
-        current = current[:-1] + (
-            ('PLAY / PAUSE', _TOGGLE), ('REVERSE', _REVERSE), current[-1])
-    if len(current) > 12:
-        raise ValueError('Playback controls would exceed native XR menu capacity')
-    menus.PAGES[timeline_v090._PAGE] = current
+    menus.add_entry(timeline_v090._PAGE, 'PLAY / PAUSE', _TOGGLE)
+    menus.add_entry(timeline_v090._PAGE, 'REVERSE', _REVERSE)
     v065.TOOLTIPS.update({
         _TOGGLE: ('Play / Pause Blender Timeline',
                   'Start forward playback or pause Blender-native playback in the existing window'),

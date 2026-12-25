@@ -106,17 +106,9 @@ def _nudge(context, session, axis, direction):
 
 
 def install_pages():
-    # Existing Object Tools has 12 buttons, whereas Quick Layout and Edit Step
-    # have spare capacity. Both routes reach the same nudge page.
+    # Reachable from both Quick Layout and Edit Step.
     for parent in ('LAYOUT_MENU', 'STEP_MENU'):
-        current = tuple(menus.PAGES.get(parent, ()))
-        if not current:
-            raise ValueError('Missing parent menu: ' + parent)
-        if not any(action == 'XR_NUDGE_MENU' for _, action in current):
-            current = current[:-1] + (('AXIS NUDGE', 'XR_NUDGE_MENU'), current[-1])
-        if len(current) > 12:
-            raise ValueError('Axis nudge would overflow ' + parent)
-        menus.PAGES[parent] = current
+        menus.add_entry(parent, 'AXIS NUDGE', 'XR_NUDGE_MENU')
     menus.PAGES[_PAGE] = (
         ('X +', 'XR_NUDGE_X_POS'), ('X -', 'XR_NUDGE_X_NEG'),
         ('Y +', 'XR_NUDGE_Y_POS'), ('Y -', 'XR_NUDGE_Y_NEG'),

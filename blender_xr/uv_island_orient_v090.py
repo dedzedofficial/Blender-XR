@@ -298,15 +298,7 @@ class BXR_OT_uv_orient(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_island_inspector_v090._PAGE
-    buttons = tuple(menus.PAGES[parent])
-    if not buttons or buttons[-1][1] != 'BACK':
-        raise ValueError('Native UV island menu unavailable')
-    if not any(action == _ENTRY for label, action in buttons):
-        buttons = buttons[:-1] + (('ALIGN ISLAND', _ENTRY), buttons[-1])
-    if len(buttons) > 12:
-        raise ValueError('Native UV island menu has no capacity for alignment')
-    menus.PAGES[parent] = buttons
+    menus.add_entry(uv_island_inspector_v090._PAGE, 'ALIGN ISLAND', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('CW 90', 'XR_UV_ORIENT_CW'),
         ('CCW 90', 'XR_UV_ORIENT_CCW'),

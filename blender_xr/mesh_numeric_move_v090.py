@@ -229,14 +229,7 @@ def _digit(session, action):
 
 
 def install_pages():
-    existing = tuple(menus.PAGES[mesh_axis_snap_v090._PAGE])
-    if not existing or existing[-1][1] != 'BACK':
-        raise ValueError('Axis Snap menu is unavailable for Numeric Move')
-    if not any(action == _ENTRY for _label, action in existing):
-        existing = existing[:-1] + (('NUMERIC MOVE', _ENTRY), existing[-1])
-    if len(existing) > 12:
-        raise ValueError('Axis Snap has no room for Numeric Move')
-    menus.PAGES[mesh_axis_snap_v090._PAGE] = existing
+    menus.add_entry(mesh_axis_snap_v090._PAGE, 'NUMERIC MOVE', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('ENTER DIGITS', 'XR_NUMERIC_MOVE_DIGITS'),
         ('AXIS X', 'XR_NUMERIC_MOVE_AXIS_X'),

@@ -172,15 +172,7 @@ def _apply(session, context, axis):
 
 
 def install_pages():
-    snap = tuple(menus.PAGES[mesh_snap_v086._PAGE])
-    if not snap or snap[-1][1] != 'BACK':
-        raise ValueError('Snap Selected wrist page is unavailable')
-    if any(action == 'XR_SNAP_AXIS_MENU' for _label, action in snap):
-        raise ValueError('Axis snap is already in the menu')
-    if len(snap) >= 12:
-        raise ValueError('Snap Selected menu has no capacity for axis snap')
-    menus.PAGES[mesh_snap_v086._PAGE] = (
-        *snap[:-1], ('AXIS SNAP', 'XR_SNAP_AXIS_MENU'), snap[-1])
+    menus.add_entry(mesh_snap_v086._PAGE, 'AXIS SNAP', 'XR_SNAP_AXIS_MENU')
     menus.PAGES[_PAGE] = (
         ('SNAP X', 'XR_SNAP_AXIS_X'),
         ('SNAP Y', 'XR_SNAP_AXIS_Y'),

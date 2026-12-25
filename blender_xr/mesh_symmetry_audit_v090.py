@@ -163,15 +163,7 @@ class BXR_OT_mesh_symmetry_audit(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_topology_audit_v090._PAGE
-    existing = tuple(menus.PAGES[parent])
-    if not existing or existing[-1][1] != 'BACK':
-        raise ValueError('Quad Topology Audit menu is unavailable')
-    if not any(action == _ENTRY for _label, action in existing):
-        existing = existing[:-1] + (('SYMMETRY', _ENTRY), existing[-1])
-    if len(existing) > 12:
-        raise ValueError('Quad Topology Audit has no wrist capacity for Symmetry')
-    menus.PAGES[parent] = existing
+    menus.add_entry(mesh_topology_audit_v090._PAGE, 'SYMMETRY', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('LOCAL X', 'XR_SYMMETRY_AXIS_X'),
         ('LOCAL Y', 'XR_SYMMETRY_AXIS_Y'),

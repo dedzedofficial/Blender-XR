@@ -266,15 +266,7 @@ class BXR_OT_quad_hole(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_topology_audit_v090._PAGE
-    current = tuple(menus.PAGES[parent])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('Quad Topology menu is unavailable')
-    if not any(action == _ENTRY for _label, action in current):
-        current = current[:-1] + (('FILL 4 EDGES', _ENTRY), current[-1])
-    if len(current) > 12:
-        raise ValueError('Quad Topology menu lacks capacity for hole fill')
-    menus.PAGES[parent] = current
+    menus.add_entry(mesh_topology_audit_v090._PAGE, 'FILL 4 EDGES', _ENTRY)
     menus.PAGES[_PAGE] = (('PREVIEW HOLE', _PREVIEW), ('BACK', 'BACK'))
     menus.PAGES[_CONFIRM_PAGE] = (
         ('MAKE ONE QUAD', _COMMIT), ('KEEP HOLE', _CANCEL), ('BACK', 'BACK'))

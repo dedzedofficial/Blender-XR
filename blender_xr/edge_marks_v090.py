@@ -190,14 +190,7 @@ class BXR_OT_edge_flags(bpy.types.Operator):
 
 
 def install_pages():
-    original = tuple(menus.PAGES[mesh_selection_tools_v086._FLOWS_PAGE])
-    if not original or original[-1][1] != 'BACK':
-        raise ValueError('Native Edge Flows menu is unavailable')
-    if not any(action == _ENTRY for label, action in original):
-        original = original[:-1] + (('MARK EDGES', _ENTRY), original[-1])
-    if len(original) > 12:
-        raise ValueError('Edge Flows menu cannot hold native seam marking')
-    menus.PAGES[mesh_selection_tools_v086._FLOWS_PAGE] = original
+    menus.add_entry(mesh_selection_tools_v086._FLOWS_PAGE, 'MARK EDGES', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('MARK SEAM', 'XR_EDGE_MARK_SEAM'),
         ('CLEAR SEAM', 'XR_EDGE_CLEAR_SEAM'),

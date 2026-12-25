@@ -197,8 +197,6 @@ def install_pages():
         ('FRAME JUMPS', _QUICK_MENU),
         current[-1],
     )
-    if len(menus.PAGES[timeline_v090._PAGE]) > 12:
-        raise ValueError('Native Timeline would overflow XR wrist capacity')
     menus.PAGES[_PAGE] = (
         ('SET START', _SET_START), ('SET END', _SET_END),
         ('START -10', 'XR_TIME_START_MINUS_10'),

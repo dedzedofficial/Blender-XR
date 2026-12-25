@@ -159,15 +159,7 @@ class BXR_OT_uv_boundary_select(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_island_inspector_v090._PAGE
-    buttons = tuple(menus.PAGES[parent])
-    if not buttons or buttons[-1][1] != 'BACK':
-        raise ValueError('UV Island menu is missing its Back action')
-    if not any(action == _ENTRY for _label, action in buttons):
-        buttons = buttons[:-1] + (('UV BOUNDARY', _ENTRY), buttons[-1])
-    if len(buttons) > 12:
-        raise ValueError('Native UV Island menu is full')
-    menus.PAGES[parent] = buttons
+    menus.add_entry(uv_island_inspector_v090._PAGE, 'UV BOUNDARY', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('REPORT', _REPORT),
         ('SPLIT NO SEAM', 'XR_UV_BOUNDARY_SPLITS'),

@@ -111,20 +111,20 @@ def _model(layout, context, settings):
     row.prop(settings, 'placement_distance', text='Distance', icon='ORIENTATION_VIEW')
 
     if context.mode == 'EDIT_MESH':
-        _header(layout, 'Exact Numeric Mesh Move', 'TRANSFORM_MOVE')
+        _header(layout, 'Exact Numeric Mesh Move', 'EMPTY_ARROWS')
         move_row = layout.row(align=True)
         move_row.enabled = runtime.CURRENT is None
         for axis in 'XYZ':
             move_row.operator('blender_xr.numeric_mesh_move',
-                              text='Move ' + axis, icon='TRANSFORM_MOVE').axis = axis
-        _header(layout, 'Even Vertex Spacing (Preview)', 'TRANSFORM_MOVE')
+                              text='Move ' + axis, icon='EMPTY_ARROWS').axis = axis
+        _header(layout, 'Even Vertex Spacing (Preview)', 'EMPTY_ARROWS')
         for space in ('LOCAL', 'WORLD'):
             spacing_row = layout.row(align=True)
             spacing_row.enabled = runtime.CURRENT is None
             for axis in 'XYZ':
                 op = spacing_row.operator('blender_xr.even_mesh_spacing',
                                           text=space.title() + ' ' + axis,
-                                          icon='TRANSFORM_MOVE')
+                                          icon='EMPTY_ARROWS')
                 op.axis = axis
                 op.space = space
         if context.tool_settings.mesh_select_mode[1]:
@@ -132,7 +132,7 @@ def _model(layout, context, settings):
             chain_row.enabled = runtime.CURRENT is None
             chain_row.operator('blender_xr.edge_chain_spacing',
                                text='Preview Edge Chain Spacing',
-                               icon='TRANSFORM_MOVE')
+                               icon='EMPTY_ARROWS')
         if (context.tool_settings.mesh_select_mode[0] or
                 context.tool_settings.mesh_select_mode[1]):
             _header(layout, 'Straighten Native Edge Chain (Preview)', 'MESH_DATA')

@@ -1,14 +1,18 @@
 """Pure-Python regressions for the v0.9 fail-closed XR rollback latch."""
-import importlib.util
+import importlib
+import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace as NS
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location(
-    "input_ownership_v080", ROOT / "blender_xr" / "input_ownership_v080.py")
-ownership = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(ownership)
+# Resolve the module's relative imports without running the Blender-only
+# package __init__, so this test stays runnable with plain Python.
+PACKAGE = types.ModuleType("bxr_pure")
+PACKAGE.__path__ = [str(ROOT / "blender_xr")]
+sys.modules["bxr_pure"] = PACKAGE
+ownership = importlib.import_module("bxr_pure.input_ownership_v080")
 
 
 class Radial:

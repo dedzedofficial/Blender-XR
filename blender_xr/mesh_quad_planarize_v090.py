@@ -225,15 +225,7 @@ class BXR_OT_quad_planarize(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_quad_quality_v090._PAGE
-    old = tuple(menus.PAGES[parent])
-    if not old or old[-1][1] != 'BACK':
-        raise ValueError('Quad Quality menu is unavailable')
-    if not any(action == _ENTRY for _label, action in old):
-        old = old[:-1] + (('PLANARISE', _ENTRY), old[-1])
-    if len(old) > 12:
-        raise ValueError('Quad Quality menu has no capacity for Planarise')
-    menus.PAGES[parent] = old
+    menus.add_entry(mesh_quad_quality_v090._PAGE, 'PLANARISE', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('WARP ≤ 5%', 'XR_QUAD_FLAT_FINE'),
         ('WARP ≤ 20%', 'XR_QUAD_FLAT_WIDE'),

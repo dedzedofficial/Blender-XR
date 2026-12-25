@@ -220,14 +220,7 @@ class BXR_OT_timeline_marker(bpy.types.Operator):
 
 
 def install_pages():
-    page = tuple(menus.PAGES[timeline_v090._PAGE])
-    if not page or page[-1][1] != 'BACK':
-        raise ValueError('Native Timeline menu is unavailable')
-    if not any(action == 'XR_MARKER_MENU' for _label, action in page):
-        page = page[:-1] + (('MARKERS', 'XR_MARKER_MENU'), page[-1])
-    if len(page) > 12:
-        raise ValueError('Timeline menu has no free button for Markers')
-    menus.PAGES[timeline_v090._PAGE] = page
+    menus.add_entry(timeline_v090._PAGE, 'MARKERS', 'XR_MARKER_MENU')
     menus.PAGES[_PAGE] = (
         ('ADD HERE', _ADD),
         ('REMOVE XR', _REMOVE),

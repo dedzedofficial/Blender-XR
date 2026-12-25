@@ -182,15 +182,7 @@ class BXR_OT_uv_winding_select(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_island_inspector_v090._PAGE
-    current = tuple(menus.PAGES[parent])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('Native UV Island menu is unavailable for winding audit')
-    if not any(action == _ENTRY for _label, action in current):
-        current = current[:-1] + (('WINDING AUDIT', _ENTRY), current[-1])
-    if len(current) > 12:
-        raise ValueError('Native UV Island menu is full')
-    menus.PAGES[parent] = current
+    menus.add_entry(uv_island_inspector_v090._PAGE, 'WINDING AUDIT', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('REPORT', _REPORT),
         ('MIXED WIND', 'XR_UV_WINDING_MIXED'),

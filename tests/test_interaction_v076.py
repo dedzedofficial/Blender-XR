@@ -20,7 +20,19 @@ def test():
         for page, items in menus.PAGES.items():
             actions = [action for _label, action in items if action != 'PANEL']
             assert len(actions) == len(set(actions)), (page, actions)
-            assert len(items) <= 12, (page, len(items), 'invisible headset buttons')
+            # Longer pages are split; every button must be on a visible chunk.
+            shown, chunk = [], 0
+            while True:
+                visible = menus.cells(page, chunk)
+                assert len(visible) <= menus.CELLS, (page, len(visible))
+                assert visible[-1] == items[-1], (page, 'Back missing')
+                new = [cell for cell in visible if cell not in shown
+                       and cell[1] != menus.NEXT_PAGE]
+                if not new:
+                    break
+                shown += new
+                chunk += 1
+            assert set(shown) == set(items), (page, 'invisible headset buttons')
         for page in ('TOOLS', 'RIGGING', 'ARMATURE_EDIT', 'POSE_EDIT'):
             assert [action for _, action in menus.PAGES[page]].count('SELECT') == 1
         for page, items in menus.PAGES.items():

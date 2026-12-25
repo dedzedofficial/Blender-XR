@@ -253,15 +253,7 @@ class BXR_OT_quad_relax(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_quad_quality_v090._PAGE
-    buttons = tuple(menus.PAGES[parent])
-    if not buttons or buttons[-1][1] != 'BACK':
-        raise ValueError('Quad Quality wrist page unavailable')
-    if not any(action == _ENTRY for _label, action in buttons):
-        buttons = buttons[:-1] + (('RELAX QUADS', _ENTRY), buttons[-1])
-    if len(buttons) > 12:
-        raise ValueError('Quad Quality wrist page has no capacity for Relax')
-    menus.PAGES[parent] = buttons
+    menus.add_entry(mesh_quad_quality_v090._PAGE, 'RELAX QUADS', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('GENTLE 5%', 'XR_QUAD_RELAX_GENTLE'),
         ('MEDIUM 10%', 'XR_QUAD_RELAX_MEDIUM'),

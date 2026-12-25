@@ -65,8 +65,7 @@ def run():
         history = mesh.History()
         stroke = rigging_v076.WeightStroke(obj)
         for index, value in ((2, .25), (3, .8), (2, .65)):
-            stroke.record(index)
-            rigging_v076._write_weight(paint_group, index, value)
+            assert rigging_v076._paint_weight_index(paint_group, index, value, stroke)
         entry = stroke.finish()
         assert entry is not None and len(entry[4]) == 2
         history.push(entry)
@@ -82,10 +81,8 @@ def run():
         # An interrupted stroke must restore its exact prior assignments
         # without adding a history entry or altering the previous stroke.
         cancelled = rigging_v076.WeightStroke(obj)
-        cancelled.record(2)
-        cancelled.record(4)
-        rigging_v076._write_weight(paint_group, 2, .12)
-        rigging_v076._write_weight(paint_group, 4, .55)
+        rigging_v076._paint_weight_index(paint_group, 2, .12, cancelled)
+        rigging_v076._paint_weight_index(paint_group, 4, .55, cancelled)
         cancelled.cancel()
         assert abs(weight_at(2) - .65) < 1e-5
         assert weight_at(4) is None

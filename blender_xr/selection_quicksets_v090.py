@@ -143,14 +143,10 @@ def install_pages():
             updated.append((label, action))
     if not replaced:
         raise ValueError('Selection boundary slot already changed')
-    if len(updated) > 12 or any(a == 'XR_SLOT_MENU' for _l, a in main):
-        raise ValueError('No wrist menu capacity for Quick Sets')
     menus.PAGES[_SELECTION_PAGE] = tuple(updated)
     if not any(action == 'XR_SEL_BOUNDARY' for _label, action in flow):
         menus.PAGES[_FLOWS_PAGE] = (('BOUNDARY', 'XR_SEL_BOUNDARY'),
                                    *flow[:-1], flow[-1])
-    if len(menus.PAGES[_FLOWS_PAGE]) > 12:
-        raise ValueError('Edge Flows submenu has no room for Boundary')
 
     # Three named session slots: each can be saved, restored or cleared.
     # Add/Replace chooses what recall does, without affecting Select mode.

@@ -111,17 +111,8 @@ def _history():
 
 
 def install_pages():
-    existing = tuple(menus.PAGES['POSE_EDIT'])
-    if not existing or existing[-1][1] != 'RIG_EXIT_POSE':
-        raise ValueError('Native Pose Edit menu is unavailable')
-    if not any(action == 'XR_POSE_SHOW_REST' for _label, action in existing):
-        existing = existing[:-1] + (
-            ('REST VIEW', 'XR_POSE_SHOW_REST'),
-            ('POSE VIEW', 'XR_POSE_SHOW_POSE'),
-            existing[-1])
-    if len(existing) > 12:
-        raise ValueError('Pose Edit menu does not have room for Rest/Pose views')
-    menus.PAGES['POSE_EDIT'] = existing
+    menus.add_entry('POSE_EDIT', 'REST VIEW', 'XR_POSE_SHOW_REST')
+    menus.add_entry('POSE_EDIT', 'POSE VIEW', 'XR_POSE_SHOW_POSE')
     v065.TOOLTIPS.update({
         'XR_POSE_SHOW_REST': ('Rest Bone Display',
              'Display original Blender rest positions without editing armature bones'),

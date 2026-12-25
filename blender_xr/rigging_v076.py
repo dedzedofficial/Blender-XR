@@ -771,12 +771,15 @@ def paint_vertices(obj, world_origin, world_direction, radius, strength, erase=F
             break
     if not changes:
         # Low-poly geometry can have no nearby vertex inside the brush
-        # circle. Tolerate a nearby corner, but not an unrelated far vertex.
+        # circle.
         nearest = tree.find(local_point)
         if nearest:
             _co, index, _dist = nearest
             distance = (obj.matrix_world @ verts[index].co - world_point).length
-            if distance <= max(radius * 3.0, .025) and apply(index, strength * .5):
+            # Plain Paint/Erase must always react to a visible hit; only a
+            # chosen target value refuses to jump to a distant corner.
+            if ((target_weight is None or distance <= max(radius * 3.0, .025))
+                    and apply(index, strength * .5)):
                 changes = 1
     if changes:
         obj.data.update()

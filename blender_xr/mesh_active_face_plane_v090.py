@@ -267,15 +267,7 @@ class BXR_OT_active_face_plane(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_plane_align_v086._PAGE
-    old = tuple(menus.PAGES[parent])
-    if not old or old[-1][1] != 'BACK':
-        raise ValueError('Native Flatten wrist page is unavailable')
-    if not any(action == _ENTRY for _label, action in old):
-        old = old[:-1] + (('FACE PLANE', _ENTRY), old[-1])
-    if len(old) > 12:
-        raise ValueError('Flatten wrist page cannot fit Active Face Plane')
-    menus.PAGES[parent] = old
+    menus.add_entry(mesh_plane_align_v086._PAGE, 'FACE PLANE', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('LOCAL PLANE', 'XR_FACE_PLANE_LOCAL'),
         ('WORLD PLANE', 'XR_FACE_PLANE_WORLD'),

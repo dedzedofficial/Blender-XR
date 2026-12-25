@@ -318,15 +318,7 @@ class BXR_OT_bridge_quads(bpy.types.Operator):
 
 
 def install_pages():
-    page = mesh_topology_audit_v090._PAGE
-    original = tuple(menus.PAGES[page])
-    if not original or original[-1][1] != 'BACK':
-        raise ValueError('Quad Topology menu is unavailable')
-    if not any(action == _ENTRY for _label, action in original):
-        original = original[:-1] + (('BRIDGE LOOPS', _ENTRY), original[-1])
-    if len(original) > 12:
-        raise ValueError('Topology menu has no capacity for Loop Bridge')
-    menus.PAGES[page] = original
+    menus.add_entry(mesh_topology_audit_v090._PAGE, 'BRIDGE LOOPS', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('TWIST -2', 'XR_BRIDGE_TWIST_NEG2'),
         ('TWIST -1', 'XR_BRIDGE_TWIST_NEG1'),

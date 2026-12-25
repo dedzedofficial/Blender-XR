@@ -265,14 +265,7 @@ class BXR_OT_shape_deform(bpy.types.Operator):
 
 
 def install_pages():
-    parent = tuple(menus.PAGES[shape_key_structure_v090._PAGE])
-    if not parent or parent[-1][1] != 'BACK':
-        raise ValueError('Shape Manage menu changed; cannot add Deform')
-    if not any(action == 'XR_SHAPE_DEFORM_MENU' for _label, action in parent):
-        parent = parent[:-1] + (('DEFORM', 'XR_SHAPE_DEFORM_MENU'), parent[-1])
-    if len(parent) > 12:
-        raise ValueError('Shape Manage menu has insufficient capacity')
-    menus.PAGES[shape_key_structure_v090._PAGE] = parent
+    menus.add_entry(shape_key_structure_v090._PAGE, 'DEFORM', 'XR_SHAPE_DEFORM_MENU')
     menus.PAGES[_PAGE] = (
         ('RESET KEY', _RESET),
         ('-X TO +X', 'XR_SHAPE_MIRROR_NEG_POS'),

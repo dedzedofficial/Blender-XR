@@ -11,7 +11,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
 
-from . import armature_v076, mesh, selection, rigging_v076
+from . import armature_v076, mesh, selection, transforms
 
 TRANSFORMS = {'MOVE', 'SCALE', 'ROTATE', 'MOVE_FACE', 'SCALE_FACE',
               'ROTATE_EDIT', 'BONE_MOVE', 'BONE_MOVE_HEAD',
@@ -159,13 +159,12 @@ def select_context(session, context, origin, direction, additive=False, old_hit=
         if not hit:
             session.status = 'AIM AT POSE BONE'
             return None
-        for bone in obj.data.bones:
-            if not additive and hasattr(bone, 'select'):
-                bone.select = False
-        bone = obj.data.bones.get(hit[3])
-        if hasattr(bone, 'select'):
-            bone.select = True
-        obj.data.bones.active = bone
+        if not additive:
+            for other in obj.pose.bones:
+                transforms.select_bone(other, False)
+        bone = obj.pose.bones[hit[3]]
+        transforms.select_bone(bone, True)
+        obj.data.bones.active = bone.bone
         session.status = 'POSE BONE ' + bone.name
         return hit
     if old_hit is None:
@@ -216,7 +215,7 @@ def _bone_entries(arm, kind):
         return {b.name: (b.head.copy(), b.tail.copy(), float(b.roll))
                 for b in selected}
     collection = arm.pose.bones
-    selected = [b for b in collection if getattr(b.bone, 'select', False)]
+    selected = [b for b in collection if transforms.bone_selected(b)]
     if not selected and arm.data.bones.active:
         selected = [collection[arm.data.bones.active.name]]
     return {b.name: b.matrix.copy() for b in selected}
@@ -235,7 +234,7 @@ def _assert_object_guard(obj, guard):
 def _assert_object_state(obj, expected):
     if any(not math.isfinite(float(v)) for row in obj.matrix_world for v in row):
         raise ValueError('XR object matrix contains non-finite values')
-    if _changed(expected, obj.matrix_world, 'OBJECT'):
+    if not transforms.same_matrix(expected, obj.matrix_world):
         raise ValueError('Object moved outside XR controller transform')
 
 
@@ -255,6 +254,20 @@ def _mesh_guard(obj):
         group.index_update()
     return (obj.as_pointer(), obj.data.as_pointer(),
             mesh_selection_tools_v086._topology(bm))
+
+
+def _assert_mesh_live(obj, guard, counts):
+    """Cheap per-frame check; hashing every element here would stall the headset.
+
+    The full connectivity hash still runs when a drag starts, ends or is
+    cancelled, so an unrelated topology edit is never committed or undone.
+    """
+    if (obj.type != 'MESH' or obj.mode != 'EDIT' or
+            (obj.as_pointer(), obj.data.as_pointer()) != guard[:2]):
+        raise ValueError('Mesh identity, topology or visibility changed during XR transform')
+    bm = bmesh.from_edit_mesh(obj.data)
+    if (len(bm.verts), len(bm.edges), len(bm.faces)) != counts:
+        raise ValueError('Mesh identity, topology or visibility changed during XR transform')
 
 
 def _assert_mesh_guard(obj, guard):
@@ -289,9 +302,20 @@ def _bone_state(obj, kind, names):
     return {name: collection[name].matrix.copy() for name in names}
 
 
+def _same_bones(first, second, kind):
+    """Compare guarded bone states with a 32-bit re-evaluation allowance."""
+    if first.keys() != second.keys():
+        return False
+    if kind == 'POSE':
+        return all(transforms.same_matrix(first[name], second[name]) for name in first)
+    return all((first[name][0] - second[name][0]).length <= 1e-5 and
+               (first[name][1] - second[name][1]).length <= 1e-5 and
+               abs(first[name][2] - second[name][2]) <= 1e-4
+               for name in first)
+
+
 def _assert_bone_state(obj, kind, expected):
-    current = _bone_state(obj, kind, expected)
-    if _changed(expected, current, kind):
+    if not _same_bones(expected, _bone_state(obj, kind, expected), kind):
         raise ValueError('Bones changed outside XR controller transform')
 
 
@@ -363,6 +387,8 @@ def begin_transform(context, tool, pos, rotation, source='grip', target=None, pa
         'object_guard': _object_guard(obj),
         'last_object_matrix': before.copy() if kind == 'OBJECT' else None,
         'mesh_guard': topology_guard if kind == 'MESH' else None,
+        'mesh_counts': (len(bm.verts), len(bm.edges), len(bm.faces))
+                       if kind == 'MESH' else None,
         'last_mesh_coords': {i: co.copy() for i, co in before.items()}
                             if kind == 'MESH' else None,
         'armature_guard': _armature_guard(obj, kind, before)
@@ -407,9 +433,8 @@ def update_transform(context, drag, position, rotation):
         planned = delta @ drag['before']
         _finite_object_matrix(planned)
         obj.matrix_world = planned
-        drag['last_object_matrix'] = obj.matrix_world.copy()
     elif kind == 'MESH':
-        _assert_mesh_guard(obj, drag['mesh_guard'])
+        _assert_mesh_live(obj, drag['mesh_guard'], drag['mesh_counts'])
         inv = obj.matrix_world.inverted_safe()
         bm = bmesh.from_edit_mesh(obj.data)
         bm.verts.ensure_lookup_table()
@@ -461,11 +486,14 @@ def update_transform(context, drag, position, rotation):
             planned = {name: inv @ delta @ obj.matrix_world @ prior
                        for name, prior in drag['before'].items()}
             _finite_bone_state(kind, planned)
-            for name, matrix in planned.items():
-                obj.pose.bones[name].matrix = matrix
-    if kind in {'BONE', 'POSE'}:
-        drag['last_bone_state'] = _bone_state(obj, kind, drag['before'])
+            transforms.set_pose_matrices(obj, planned)
     context.view_layer.update()
+    # Remember what Blender actually evaluated. The unevaluated request can
+    # differ in the last float bits and would look like an external edit.
+    if kind == 'OBJECT':
+        drag['last_object_matrix'] = obj.matrix_world.copy()
+    elif kind in {'BONE', 'POSE'}:
+        drag['last_bone_state'] = _bone_state(obj, kind, drag['before'])
 
 
 def restore_transform(context, drag):
@@ -500,10 +528,7 @@ def restore_transform(context, drag):
     else:
         _assert_armature_guard(obj, 'POSE', drag['armature_guard'])
         _assert_bone_state(obj, 'POSE', drag['last_bone_state'])
-        for name, matrix in drag['before'].items():
-            bone = obj.pose.bones.get(name)
-            if bone:
-                bone.matrix = matrix
+        transforms.set_pose_matrices(obj, drag['before'])
     context.view_layer.update()
 
 
@@ -559,7 +584,7 @@ def _push_transform_history(session, context, drag):
                 for i, co in drag['last_mesh_coords'].items())):
         raise ValueError('Mesh changed outside XR before transform commit')
     if drag['kind'] in {'BONE', 'POSE'} and drag.get('last_bone_state') is not None:
-        if _changed(drag['last_bone_state'], after, drag['kind']):
+        if not _same_bones(drag['last_bone_state'], after, drag['kind']):
             raise ValueError('Bones changed outside XR before transform commit')
     if not _changed(drag['before'], after, drag['kind']):
         return
@@ -642,8 +667,7 @@ def _apply_history_entry(entry, backwards):
             raise ValueError('Pose history has inconsistent bone names')
         _finite_bone_state('POSE', data)
         _assert_bone_state(obj, 'POSE', after if backwards else before)
-        for name, matrix in data.items():
-            obj.pose.bones[name].matrix = matrix
+        transforms.set_pose_matrices(obj, data)
     bpy.context.view_layer.update()
 
 
@@ -664,7 +688,7 @@ def reset_pose_with_history(session, context, all_bones=False):
         raise ValueError('XR pose history is unavailable')
     chosen = (list(obj.pose.bones) if all_bones else
               [bone for bone in obj.pose.bones
-               if getattr(bone.bone, 'select', False)])
+               if transforms.bone_selected(bone)])
     if not chosen and not all_bones and obj.data.bones.active is not None:
         active = obj.pose.bones.get(obj.data.bones.active.name)
         chosen = [active] if active else []
@@ -701,8 +725,7 @@ def reset_pose_with_history(session, context, all_bones=False):
                               before, after, guard))
     except Exception:
         _assert_armature_guard(obj, 'POSE', guard)
-        for name, matrix in before.items():
-            obj.pose.bones[name].matrix = matrix
+        transforms.set_pose_matrices(obj, before)
         context.view_layer.update()
         raise
     return True
@@ -883,6 +906,12 @@ def patch_runtime(Runtime):
         obj = context.view_layer.objects.active
         tool = self.tool
         if tool in TRANSFORMS and obj and obj.mode in {'OBJECT','EDIT','POSE'}:
+            # Switching to another mesh starts no drag, so it needs no pose.
+            if obj.type == 'MESH' and obj.mode == 'EDIT' and tool in {'MOVE','SCALE','ROTATE'}:
+                hit_other = self.object_hit(context, origin, direction)
+                if hit_other and hit_other[0] != obj:
+                    return old_select(self, context, origin, direction,
+                                      additive=additive)
             # Validate tracking before changing object/mesh/bone selection.
             # A missing frame must not leave a changed selection with no drag.
             try:
@@ -893,11 +922,6 @@ def patch_runtime(Runtime):
                 input_ownership_v080.cancel_tracking_loss(self)
                 self.status = 'DIRECT TRANSFORM / TRACKING LOST / RELEASE CONTROLS'
                 return
-            if obj.type == 'MESH' and obj.mode == 'EDIT' and tool in {'MOVE','SCALE','ROTATE'}:
-                hit_other = self.object_hit(context, origin, direction)
-                if hit_other and hit_other[0] != obj:
-                    return old_select(self, context, origin, direction,
-                                      additive=additive)
             if getattr(self, '_xr_gesture', None):
                 raise ValueError('Release the current transform first')
             if obj.mode == 'OBJECT':

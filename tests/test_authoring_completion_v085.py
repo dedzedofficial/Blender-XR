@@ -192,7 +192,7 @@ def run():
         refusal(lambda: session.command(ctx, 'XR_JOIN_SELECTED'))
         assert len(obj.data.vertices) == 8 and not obj.hide_get()
         for name, page in menus.PAGES.items():
-            assert len(page) <= 12, (name, len(page))
+            assert len(menus.cells(name)) <= menus.CELLS, (name, len(page))
         print('PASS v0.8.5 Curve modifier, wrist colour entry, temperature, flicker, extraction and weighted redo')
     finally:
         session.history.clear()

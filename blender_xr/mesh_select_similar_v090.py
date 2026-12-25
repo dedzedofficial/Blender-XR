@@ -194,8 +194,6 @@ def install_pages():
         ('DIAGNOSTICS', 'XR_SEL_DIAGNOSTICS_MENU'),
         existing[-1],
     )
-    if len(replacement) > 12:
-        raise ValueError('Select Similar would overflow the wrist menu')
     menus.PAGES[_PARENT] = replacement
     menus.PAGES[_DIAGNOSTICS] = (
         ('NON-MANIFOLD', 'XR_SEL_NONMANIFOLD'),

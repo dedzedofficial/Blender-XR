@@ -201,14 +201,7 @@ def _history():
 
 
 def install_pages():
-    parent = tuple(menus.PAGES[_PARENT])
-    if not parent or parent[-1][1] != 'BACK':
-        raise ValueError('Native Quick Sets page is unavailable')
-    if not any(action == 'XR_PERSIST_MENU' for _label, action in parent):
-        parent = parent[:-1] + (('PERSISTENT', 'XR_PERSIST_MENU'), parent[-1])
-    if len(parent) > 12:
-        raise ValueError('Quick Sets cannot hold persistent selection category')
-    menus.PAGES[_PARENT] = parent
+    menus.add_entry(_PARENT, 'PERSISTENT', 'XR_PERSIST_MENU')
     buttons = []
     for slot in _SLOTS:
         buttons.extend((

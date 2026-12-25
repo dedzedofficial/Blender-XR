@@ -186,15 +186,7 @@ class BXR_OT_topology_select(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_select_similar_v090._DIAGNOSTICS
-    existing = tuple(menus.PAGES[parent])
-    if not existing or existing[-1][1] != 'BACK':
-        raise ValueError('Native Mesh Diagnostics page is unavailable')
-    if not any(action == _ENTRY for _label, action in existing):
-        existing = existing[:-1] + (('TOPOLOGY', _ENTRY), existing[-1])
-    if len(existing) > 12:
-        raise ValueError('Mesh Diagnostics cannot hold the quad audit')
-    menus.PAGES[parent] = existing
+    menus.add_entry(mesh_select_similar_v090._DIAGNOSTICS, 'TOPOLOGY', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('QUAD REPORT', _REPORT),
         ('NON-QUADS', 'XR_TOPO_SELECT_NONQUADS'),

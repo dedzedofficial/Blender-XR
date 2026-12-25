@@ -256,15 +256,7 @@ class BXR_OT_uv_match_density(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_density_audit_v090._PAGE
-    current = tuple(menus.PAGES[parent])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('UV Density Audit page is unavailable')
-    if not any(action == _ENTRY for _label, action in current):
-        current = current[:-1] + (('MATCH ISLAND', _ENTRY), current[-1])
-    if len(current) > 12:
-        raise ValueError('UV density page cannot hold island correction')
-    menus.PAGES[parent] = current
+    menus.add_entry(uv_density_audit_v090._PAGE, 'MATCH ISLAND', _ENTRY)
     menus.PAGES[_PAGE] = (('PREVIEW', _PREVIEW), ('BACK', 'BACK'))
     menus.PAGES[_CONFIRM] = (
         ('SCALE UV ISLAND', _APPLY),

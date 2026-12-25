@@ -131,8 +131,6 @@ def _keyboard(session):
         ('SAVE', 'XR_SHAPE_RENAME_SAVE'),
         ('CANCEL', 'XR_SHAPE_RENAME_CANCEL'),
     ))
-    if len(options) > 12:
-        raise ValueError('Shape key keyboard exceeds XR menu capacity')
     menus.PAGES[_PAGE] = tuple(options)
     menus.TITLES[_PAGE] = 'SHAPE NAME / {} OF {}'.format(page + 1, count)
     session.menu.page = _PAGE
@@ -196,15 +194,7 @@ def _history():
 
 
 def install_pages():
-    original = tuple(menus.PAGES[_BACK_PAGE])
-    if not original or original[-1][1] != 'BACK':
-        raise ValueError('Shape Keys value page is unavailable')
-    if not any(action == 'XR_SHAPE_RENAME_MENU' for _label, action in original):
-        original = original[:-1] + (('RENAME', 'XR_SHAPE_RENAME_MENU'),
-                                    original[-1])
-    if len(original) > 12:
-        raise ValueError('Native Shape Keys menu has no room for Rename')
-    menus.PAGES[_BACK_PAGE] = original
+    menus.add_entry(_BACK_PAGE, 'RENAME', 'XR_SHAPE_RENAME_MENU')
     menus.PAGES[_PAGE] = (('CANCEL', 'XR_SHAPE_RENAME_CANCEL'),)
     menus.TITLES[_PAGE] = 'RENAME SHAPE KEY'
     v065.TOOLTIPS.update({

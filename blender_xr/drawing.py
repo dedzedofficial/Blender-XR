@@ -13,9 +13,9 @@ _ICON_BY_ACTION = {
     # 0.8.5 authoring and wrist keyboard actions.
     'MOD_CURVE_EDIT_MENU': 'modifier',
     'XR_CURVE_NEW': 'add',
-    'CURVE_STROKE_START': 'curve_data',
+    'CURVE_STROKE_START': 'object_data',
     'CURVE_STROKE_CONFIRM': 'checkmark',
-    'CURVE_STROKE_CYCLE': 'curve_data',
+    'CURVE_STROKE_CYCLE': 'object_data',
     'CURVE_STROKE_CANCEL': 'cancel',
     'XR_CURVE_NEXT': 'properties',
     'XR_CURVE_TARGET': 'cursor',
@@ -391,9 +391,9 @@ _ICON_BY_ACTION = {
     'WEIGHT_SAMPLE': 'brush_data', 'WEIGHT_PICK_BONE': 'armature_data',
     'WEIGHT_SMOOTH': 'brush_data',
     'WEIGHT_TUNE_MENU': 'brush_data',
-    'WEIGHT_MIRROR_MENU': 'mod_mirror',
-    'WEIGHT_MIRROR_NEG_POS': 'mod_mirror',
-    'WEIGHT_MIRROR_POS_NEG': 'mod_mirror',
+    'WEIGHT_MIRROR_MENU': 'modifier',
+    'WEIGHT_MIRROR_NEG_POS': 'modifier',
+    'WEIGHT_MIRROR_POS_NEG': 'modifier',
     'WEIGHT_MIRROR_1MM': 'transform_scale',
     'WEIGHT_MIRROR_5MM': 'transform_scale',
     'WEIGHT_MIRROR_2CM': 'transform_scale',
@@ -470,10 +470,10 @@ _ICON_BY_ACTION = {
     'XR_MEASURE_CAPTURE': 'cursor',
     'XR_MEASURE_SPACE': 'transform_rotate',
     'XR_MEASURE_CLEAR': 'undo',
-    'XR_SHAPE_MENU': 'shape_key_data',
-    'XR_SHAPE_PREVIOUS': 'shape_key_data', 'XR_SHAPE_NEXT': 'shape_key_data',
-    'XR_SHAPE_VALUE_ZERO': 'shape_key_data', 'XR_SHAPE_VALUE_HALF': 'shape_key_data',
-    'XR_SHAPE_VALUE_ONE': 'shape_key_data',
+    'XR_SHAPE_MENU': 'mesh_data',
+    'XR_SHAPE_PREVIOUS': 'mesh_data', 'XR_SHAPE_NEXT': 'mesh_data',
+    'XR_SHAPE_VALUE_ZERO': 'mesh_data', 'XR_SHAPE_VALUE_HALF': 'mesh_data',
+    'XR_SHAPE_VALUE_ONE': 'mesh_data',
     'XR_SHAPE_VALUE_DOWN': 'transform_scale', 'XR_SHAPE_VALUE_UP': 'transform_scale',
     'XR_SHAPE_VALUE_FINE_DOWN': 'transform_scale',
     'XR_SHAPE_VALUE_FINE_UP': 'transform_scale',
@@ -485,24 +485,24 @@ _ICON_BY_ACTION = {
     'XR_SHAPE_RENAME_CLEAR': 'delete',
     'XR_SHAPE_RENAME_NEXT': 'redo',
     'XR_SHAPE_RENAME_CASE': 'properties',
-    'XR_SHAPE_MANAGE_MENU': 'shape_key_data',
-    'XR_SHAPE_CREATE_BASIS': 'shape_key_data',
-    'XR_SHAPE_CREATE_KEY': 'shape_key_data',
+    'XR_SHAPE_MANAGE_MENU': 'mesh_data',
+    'XR_SHAPE_CREATE_BASIS': 'mesh_data',
+    'XR_SHAPE_CREATE_KEY': 'mesh_data',
     'XR_SHAPE_DUPLICATE': 'duplicate',
     'XR_SHAPE_CREATE_CONFIRM': 'checkmark',
     'XR_SHAPE_CREATE_CANCEL': 'cancel',
-    'XR_SHAPE_DEFORM_MENU': 'shape_key_data',
+    'XR_SHAPE_DEFORM_MENU': 'mesh_data',
     'XR_SHAPE_RESET': 'undo',
-    'XR_SHAPE_MIRROR_NEG_POS': 'mod_mirror',
-    'XR_SHAPE_MIRROR_POS_NEG': 'mod_mirror',
+    'XR_SHAPE_MIRROR_NEG_POS': 'modifier',
+    'XR_SHAPE_MIRROR_POS_NEG': 'modifier',
     'XR_SHAPE_TOL_1MM': 'transform_scale',
     'XR_SHAPE_TOL_5MM': 'transform_scale',
     'XR_SHAPE_TOL_2CM': 'transform_scale',
-    'XR_SHAPE_KEYFRAMES_MENU': 'shape_key_data',
-    'XR_SHAPE_KEY_CURRENT': 'shape_key_data',
-    'XR_SHAPE_KEY_0': 'shape_key_data',
-    'XR_SHAPE_KEY_HALF': 'shape_key_data',
-    'XR_SHAPE_KEY_1': 'shape_key_data',
+    'XR_SHAPE_KEYFRAMES_MENU': 'mesh_data',
+    'XR_SHAPE_KEY_CURRENT': 'mesh_data',
+    'XR_SHAPE_KEY_0': 'mesh_data',
+    'XR_SHAPE_KEY_HALF': 'mesh_data',
+    'XR_SHAPE_KEY_1': 'mesh_data',
     'XR_SHAPE_KEY_INFO': 'properties',
     'XR_ANIM_OBJECT_MENU': 'properties', 'XR_ANIM_POSE_MENU': 'pose_hlt',
     'XR_ANIM_KEY_STATUS': 'properties',
@@ -516,7 +516,7 @@ _ICON_BY_ACTION = {
     'XR_ANIM_KEY_SCALE_Y': 'transform_scale',
     'XR_ANIM_KEY_SCALE_Z': 'transform_scale',
     'XR_INTERP_SELECT_MENU': 'properties',
-    'XR_INTERP_SHAPE_MENU': 'shape_key_data',
+    'XR_INTERP_SHAPE_MENU': 'mesh_data',
     'XR_INTERP_CONSTANT': 'properties',
     'XR_INTERP_LINEAR': 'properties',
     'XR_INTERP_BEZIER': 'properties',
@@ -798,6 +798,8 @@ _ICON_BY_ACTION = {
     'MOD_COUNT_DOWN': 'delete', 'MOD_THICK_UP': 'transform_scale',
     'MOD_THICK_DOWN': 'transform_scale', 'MOD_TOGGLE': 'modifier',
     'MOD_REMOVE': 'delete',
+    'FOCUS_COLLECTION': 'object_data',
+    **{'XR_NUMERIC_MOVE_' + digit: 'properties' for digit in '0123456789'},
 }
 _IMAGE_SHADER = None
 
@@ -882,8 +884,24 @@ class Menu:
         self.page = 'TOOLS'
 
     @property
+    def page(self):
+        return self._page
+
+    @page.setter
+    def page(self, value):
+        if value != getattr(self, '_page', None):
+            self.chunk = 0
+        self._page = value
+
+    @property
     def buttons(self):
+        """Every button on the page; the radial menu paginates this itself."""
         return menus.buttons(self.page)
+
+    @property
+    def cells(self):
+        """The buttons currently shown on the classic 12-cell wrist menu."""
+        return menus.cells(self.page, self.chunk)
 
     def position(self, hand, viewer, scale):
         self.scale = max(scale, 1e-6)
@@ -917,7 +935,7 @@ class Menu:
         x, y = local.dot(self.right), local.dot(self.up)
         if not (-0.222 <= x <= 0.222 and -0.34 <= y <= 0.23):
             return None, None
-        for i, (_, action) in enumerate(self.buttons):
+        for i, (_, action) in enumerate(self.cells):
             bx, by, w, h = button_rect(i)
             if bx <= x <= bx+w and by <= y <= by+h:
                 return action, pos
@@ -958,7 +976,7 @@ class Menu:
              0.153,0.0024 if settings and self.page in {'MATERIALS','MATERIAL_ADJUST'} else 0.00265)
         mode_actions={'SELECT_VERT':'VERT','SELECT_EDGE':'EDGE','SELECT_FACE':'FACE'}
         tool_actions={'MOVE_FACE':'MOVE_EDIT','SCALE_FACE':'SCALE_EDIT'}
-        for i,(label,action) in enumerate(self.buttons):
+        for i,(label,action) in enumerate(self.cells):
             bx,by,w,h=button_rect(i)
             color=materials.PRESET_COLORS.get(action,(0.06,0.12,0.18,1))
             selected = (action==tool or action==tool_actions.get(tool) or

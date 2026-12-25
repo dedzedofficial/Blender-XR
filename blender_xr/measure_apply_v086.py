@@ -10,7 +10,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from . import input_ownership_v080, menus, mesh, v065
+from . import input_ownership_v080, menus, mesh, transforms, v065
 
 _PAGE = 'XR_MEASURE_APPLY_086'
 _AXES = {
@@ -18,11 +18,6 @@ _AXES = {
     'XR_MEASURE_Y_POS': ('Y', 1), 'XR_MEASURE_Y_NEG': ('Y', -1),
     'XR_MEASURE_Z_POS': ('Z', 1), 'XR_MEASURE_Z_NEG': ('Z', -1),
 }
-
-
-def _same(a, b):
-    return all(abs(float(a[i][j]) - float(b[i][j])) < 1e-5
-               for i in range(4) for j in range(4))
 
 
 def _pair(context):
@@ -78,8 +73,8 @@ def _valid_capture(session, context):
             saved['layer'] != context.view_layer.name or
             saved['mover'] != a.name or a.as_pointer() != saved['mover_ptr'] or
             saved['other'] != b.name or b.as_pointer() != saved['other_ptr'] or
-            not _same(a.matrix_world, saved['mover_matrix']) or
-            not _same(b.matrix_world, saved['other_matrix'])):
+            not transforms.same_matrix(a.matrix_world, saved['mover_matrix']) or
+            not transforms.same_matrix(b.matrix_world, saved['other_matrix'])):
         session._xr_measure_capture = None
         raise ValueError('Measured objects changed; capture distance again')
     return a, b, saved
@@ -113,7 +108,7 @@ def _move(session, context, axis, sign):
                       base, after.copy(), context.scene.name,
                       context.view_layer.name))
     except Exception:
-        if _same(obj.matrix_world, after):
+        if transforms.same_matrix(obj.matrix_world, after):
             obj.matrix_world = base
             context.view_layer.update()
         raise
@@ -148,7 +143,7 @@ def _history():
             raise ValueError('Measure Apply object identity or scene changed')
         _editable(obj)
         expected = after if backwards else before
-        if not _same(obj.matrix_world, expected):
+        if not transforms.same_matrix(obj.matrix_world, expected):
             raise ValueError('Measure Apply object moved outside XR history')
         obj.matrix_world = (before if backwards else after).copy()
         bpy.context.view_layer.update()
@@ -161,12 +156,7 @@ def _history():
 
 
 def install_pages():
-    parent = tuple(menus.PAGES['LAYOUT_MENU'])
-    if not any(action == 'XR_MEASURE_MENU' for _label, action in parent):
-        if not parent or parent[-1][1] != 'BACK' or len(parent) >= 12:
-            raise ValueError('Object Layout menu has no room for Measure Apply')
-        menus.PAGES['LAYOUT_MENU'] = parent[:-1] + (
-            ('MEASURE', 'XR_MEASURE_MENU'), parent[-1])
+    menus.add_entry('LAYOUT_MENU', 'MEASURE', 'XR_MEASURE_MENU')
     menus.PAGES[_PAGE] = (
         ('CAPTURE', 'XR_MEASURE_CAPTURE'),
         ('X +', 'XR_MEASURE_X_POS'), ('X -', 'XR_MEASURE_X_NEG'),

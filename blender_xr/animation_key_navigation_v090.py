@@ -103,29 +103,10 @@ def _move(context, history, source, forwards):
 def install_pages():
     shape_page = shape_keyframes_v090._PAGE
     interp_page = animation_interpolation_v090._SELECT_PAGE
-    shape_buttons = tuple(menus.PAGES[shape_page])
-    interp_buttons = tuple(menus.PAGES[interp_page])
-    if not shape_buttons or shape_buttons[-1][1] != 'BACK':
-        raise ValueError('Shape keyframe menu is unavailable')
-    if not interp_buttons or interp_buttons[-1][1] != 'BACK':
-        raise ValueError('Native transform curve picker is unavailable')
-    for buttons, title in ((shape_buttons, 'Shape Keyframe'),
-                           (interp_buttons, 'Transform Keyframe')):
-        if len(buttons) > 10:
-            raise ValueError(title + ' page lacks two navigation slots')
-    if any(a in {_PREVIOUS, _NEXT, _SHAPE_PREVIOUS, _SHAPE_NEXT}
-           for _label, a in shape_buttons + interp_buttons):
-        raise ValueError('Native keyframe navigation is already installed')
-    menus.PAGES[shape_page] = shape_buttons[:-1] + (
-        ('PREV KEY', _SHAPE_PREVIOUS),
-        ('NEXT KEY', _SHAPE_NEXT),
-        shape_buttons[-1],
-    )
-    menus.PAGES[interp_page] = interp_buttons[:-1] + (
-        ('PREV KEY', _PREVIOUS),
-        ('NEXT KEY', _NEXT),
-        interp_buttons[-1],
-    )
+    menus.add_entry(shape_page, 'PREV KEY', _SHAPE_PREVIOUS)
+    menus.add_entry(shape_page, 'NEXT KEY', _SHAPE_NEXT)
+    menus.add_entry(interp_page, 'PREV KEY', _PREVIOUS)
+    menus.add_entry(interp_page, 'NEXT KEY', _NEXT)
     v065.TOOLTIPS.update({
         _PREVIOUS: ('Previous Object/Bone Key',
             'Jump to the previous existing whole-frame key on the active target'),

@@ -279,15 +279,7 @@ class BXR_OT_quad_pair(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_topology_audit_v090._PAGE
-    current = tuple(menus.PAGES[parent])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('Mesh topology audit menu is unavailable')
-    if not any(action == _ENTRY for _label, action in current):
-        current = current[:-1] + (('QUAD PAIR', _ENTRY), current[-1])
-    if len(current) > 12:
-        raise ValueError('Topology audit menu has insufficient room for quad preview')
-    menus.PAGES[parent] = current
+    menus.add_entry(mesh_topology_audit_v090._PAGE, 'QUAD PAIR', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('PREVIEW PAIR', _PREVIEW),
         ('BACK', 'BACK'),

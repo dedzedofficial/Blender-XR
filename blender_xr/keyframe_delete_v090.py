@@ -202,11 +202,7 @@ def _history():
 
 
 def install_pages():
-    buttons = tuple(menus.PAGES[interp._STYLE_PAGE])
-    if not buttons or buttons[-1][1] != 'BACK' or len(buttons) >= 12:
-        raise ValueError('Native interpolation menu has no deletion slot')
-    menus.PAGES[interp._STYLE_PAGE] = buttons[:-1] + (
-        ('REMOVE KEY', _OPEN), buttons[-1])
+    menus.add_entry(interp._STYLE_PAGE, 'REMOVE KEY', _OPEN)
     menus.PAGES[_PAGE] = (
         ('DELETE NOW', _CONFIRM),
         ('KEEP KEY', _CANCEL),

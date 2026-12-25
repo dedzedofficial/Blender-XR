@@ -229,16 +229,7 @@ class BXR_OT_preview_weld(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_select_similar_v090._DIAGNOSTICS
-    previous = tuple(menus.PAGES[parent])
-    if not previous or previous[-1][1] != 'BACK':
-        raise ValueError('Existing Mesh Diagnostics page is unavailable')
-    if not any(action == _ENTRY for _label, action in previous):
-        previous = previous[:-1] + (('WELD PREVIEW', _ENTRY),
-                                    previous[-1])
-    if len(previous) > 12:
-        raise ValueError('Mesh Diagnostics has no room for Weld Preview')
-    menus.PAGES[parent] = previous
+    menus.add_entry(mesh_select_similar_v090._DIAGNOSTICS, 'WELD PREVIEW', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('DIST 0.0001', 'XR_WELD_TINY'),
         ('DIST 0.001', 'XR_WELD_SMALL'),

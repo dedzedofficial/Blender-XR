@@ -328,11 +328,7 @@ def _cancel_preview(session):
 
 
 def install_pages():
-    page = native_curves_v080._MAIN
-    buttons = list(menus.PAGES.get(page, ()))
-    if not any(action == 'CURVE_STROKE_START' for _label, action in buttons):
-        buttons.insert(max(0, len(buttons) - 1), ('DRAW PATH', 'CURVE_STROKE_START'))
-    menus.PAGES[page] = tuple(buttons[:12])
+    menus.add_entry(native_curves_v080._MAIN, 'DRAW PATH', 'CURVE_STROKE_START')
     menus.PAGES[_PAGE] = (
         ('CONFIRM', 'CURVE_STROKE_CONFIRM'),
         ('CLOSE PATH', 'CURVE_STROKE_CYCLE'),

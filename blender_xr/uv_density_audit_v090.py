@@ -219,15 +219,7 @@ class BXR_OT_uv_density_select(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_island_inspector_v090._PAGE
-    old = tuple(menus.PAGES[parent])
-    if not old or old[-1][1] != 'BACK':
-        raise ValueError('Native UV Island menu is unavailable')
-    if not any(action == _ENTRY for _label, action in old):
-        old = old[:-1] + (('UV DENSITY', _ENTRY), old[-1])
-    if len(old) > 12:
-        raise ValueError('Native UV Island menu is full')
-    menus.PAGES[parent] = old
+    menus.add_entry(uv_island_inspector_v090._PAGE, 'UV DENSITY', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('REPORT', _REPORT),
         ('COLLAPSED', 'XR_UV_DENSITY_COLLAPSED'),

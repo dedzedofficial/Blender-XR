@@ -233,15 +233,7 @@ class BXR_OT_even_spacing(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_snap_v086._PAGE
-    entries = tuple(menus.PAGES[parent])
-    if not entries or entries[-1][1] != 'BACK':
-        raise ValueError('Snap Selected menu is unavailable')
-    if not any(action == _ENTRY for _label, action in entries):
-        entries = entries[:-1] + (('EVEN SPACING', _ENTRY), entries[-1])
-    if len(entries) > 12:
-        raise ValueError('Snap Selected menu cannot fit Even Spacing')
-    menus.PAGES[parent] = entries
+    menus.add_entry(mesh_snap_v086._PAGE, 'EVEN SPACING', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('SPACE X', 'XR_SPACING_X'),
         ('SPACE Y', 'XR_SPACING_Y'),

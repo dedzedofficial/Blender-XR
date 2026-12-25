@@ -111,14 +111,7 @@ def _apply(session, context, action):
 
 
 def install_pages():
-    options = tuple(menus.PAGES.get('STEP_MENU', ()))
-    if not options or options[-1][1] != 'BACK':
-        raise ValueError('Reflect Selected needs the existing Edit Options page')
-    if not any(action == 'XR_REFLECT_MENU' for _label, action in options):
-        options = options[:-1] + (('REFLECT', 'XR_REFLECT_MENU'), options[-1])
-    if len(options) > 12:
-        raise ValueError('Edit Options menu has no room for Reflect Selected')
-    menus.PAGES['STEP_MENU'] = options
+    menus.add_entry('STEP_MENU', 'REFLECT', 'XR_REFLECT_MENU')
     menus.PAGES[_PAGE] = (
         ('MIRROR X', 'XR_REFLECT_X'),
         ('MIRROR Y', 'XR_REFLECT_Y'),

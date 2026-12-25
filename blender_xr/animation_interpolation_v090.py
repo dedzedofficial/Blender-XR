@@ -178,16 +178,8 @@ def _history():
 def install_pages():
     for parent in (transform_keyframes_v090._OBJECT_PAGE,
                    transform_keyframes_v090._POSE_PAGE):
-        buttons = tuple(menus.PAGES[parent])
-        if not buttons or buttons[-1][1] != 'BACK' or len(buttons) > 11:
-            raise ValueError('Object/Pose animation page lacks an interpolation slot')
-        menus.PAGES[parent] = buttons[:-1] + (
-            ('EDIT CURVE', _PICK_MENU), buttons[-1])
-    shape = tuple(menus.PAGES[shape_keyframes_v090._PAGE])
-    if not shape or shape[-1][1] != 'BACK' or len(shape) >= 12:
-        raise ValueError('Shape Keyframes page has no interpolation slot')
-    menus.PAGES[shape_keyframes_v090._PAGE] = shape[:-1] + (
-        ('INTERPOLATE', _SHAPE_MENU), shape[-1])
+        menus.add_entry(parent, 'EDIT CURVE', _PICK_MENU)
+    menus.add_entry(shape_keyframes_v090._PAGE, 'INTERPOLATE', _SHAPE_MENU)
     menus.PAGES[_SELECT_PAGE] = tuple((
         label.replace('XR_ANIM_KEY_', '').replace('_', ' '),
         'XR_INTERP_PICK_' + label.removeprefix('XR_ANIM_KEY_'))

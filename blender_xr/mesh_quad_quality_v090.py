@@ -207,15 +207,7 @@ class BXR_OT_quad_quality_select(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_select_similar_v090._DIAGNOSTICS
-    original = tuple(menus.PAGES[parent])
-    if not original or original[-1][1] != 'BACK':
-        raise ValueError('Mesh Diagnostics page is unavailable')
-    if not any(action == _ENTRY for _label, action in original):
-        original = original[:-1] + (('QUAD QUALITY', _ENTRY), original[-1])
-    if len(original) > 12:
-        raise ValueError('Mesh Diagnostics menu has no capacity for quad quality')
-    menus.PAGES[parent] = original
+    menus.add_entry(mesh_select_similar_v090._DIAGNOSTICS, 'QUAD QUALITY', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('REPORT', _REPORT),
         ('STRETCHED', 'XR_QUAD_QUALITY_STRETCHED'),

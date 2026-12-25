@@ -174,8 +174,6 @@ def install_pages():
                     if action not in tune_actions]
         retained.insert(first, ('BRUSH TUNE', 'WEIGHT_TUNE_MENU'))
         retained.insert(first + 1, ('MIRROR X', 'WEIGHT_MIRROR_MENU'))
-        if len(retained) > 12:
-            raise ValueError('Weight Paint wrist menu has no room for mirror controls')
         menus.PAGES['WEIGHT_PAINT'] = tuple(retained)
     menus.PAGES[_TUNE] = (
         ('WEIGHT -', 'WEIGHT_STRENGTH_DOWN'),

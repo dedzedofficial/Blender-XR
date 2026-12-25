@@ -296,15 +296,7 @@ class BXR_OT_edge_chain_spacing(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_even_spacing_v090._PAGE
-    entries = tuple(menus.PAGES[parent])
-    if not entries or entries[-1][1] != 'BACK':
-        raise ValueError('Native Even Spacing wrist menu unavailable')
-    if not any(action == _ENTRY for _label, action in entries):
-        entries = entries[:-1] + (('EDGE CHAIN', _ENTRY), entries[-1])
-    if len(entries) > 12:
-        raise ValueError('Even Spacing wrist menu cannot hold Edge Chain')
-    menus.PAGES[parent] = entries
+    menus.add_entry(mesh_even_spacing_v090._PAGE, 'EDGE CHAIN', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('GENTLE 5%', 'XR_CHAIN_SPACING_GENTLE'),
         ('MEDIUM 10%', 'XR_CHAIN_SPACING_MEDIUM'),

@@ -9,6 +9,8 @@ import math
 
 from mathutils import Matrix, Quaternion, Vector
 
+from . import transforms
+
 
 def _finite_vector(value):
     return all(math.isfinite(float(v)) for v in value)
@@ -73,43 +75,43 @@ def solve_pose_chain(context, obj, drag, world_target):
     if not _finite_vector(target):
         raise ValueError('Controller IK target has invalid coordinates')
 
-    for name in names:
-        bones[name].matrix = drag['before'][name].copy()
-    context.view_layer.update()
+    # Solve on plain matrices and write the finished chain once. Evaluating the
+    # dependency graph per joint was slow in heavy scenes, and assigning a
+    # parent and child without evaluation misplaced the child.
+    chain = [drag['before'][name].copy() for name in names]
+    tail = Vector((0.0, bones[names[-1]].length, 0.0))
 
-    tip_name = names[-1]
-    # A few short passes avoid long blocking dependency-graph evaluations
-    # inside headset frames; more subtle movement improves across frames.
-    for _ in range(5):
-        if (bones[tip_name].tail - target).length <= .002:
+    def tip():
+        return chain[-1] @ tail
+
+    for _ in range(12):
+        if (tip() - target).length <= .001:
             break
         moved = False
         # Rotate both the endpoint and its ancestors, so a two-bone chain
         # has two controllable joints rather than acting like a rigid arm.
-        for name in reversed(names):
-            joint = bones[name]
-            joint_pos = joint.head.copy()
-            to_tip = bones[tip_name].tail - joint_pos
+        for index in reversed(range(len(chain))):
+            joint_pos = chain[index].translation.copy()
+            to_tip = tip() - joint_pos
             to_target = target - joint_pos
             if to_tip.length_squared < 1e-10 or to_target.length_squared < 1e-10:
                 continue
             rotation = to_tip.rotation_difference(to_target)
-            angle = rotation.angle
-            if not math.isfinite(angle) or angle < 1e-5:
+            if not math.isfinite(rotation.angle) or rotation.angle < 1e-5:
                 continue
-            if angle > .45:
+            if rotation.angle > .45:
                 rotation = Quaternion(rotation.axis, .45)
             change = (Matrix.Translation(joint_pos) @
                       rotation.to_matrix().to_4x4() @
                       Matrix.Translation(-joint_pos))
-            joint.matrix = change @ joint.matrix
-            context.view_layer.update()
+            # Descendants in the chain are carried along with this joint.
+            for child in range(index, len(chain)):
+                chain[child] = change @ chain[child]
             moved = True
-            if (bones[tip_name].tail - target).length <= .002:
-                break
         if not moved:
             break
-    if any(not _finite_vector(row) for name in names
-           for row in bones[name].matrix):
+    if any(not _finite_vector(row) for matrix in chain for row in matrix):
         raise ValueError('IK produced an invalid pose matrix')
-    return (bones[tip_name].tail - target).length
+    transforms.set_pose_matrices(obj, dict(zip(names, chain)))
+    context.view_layer.update()
+    return (tip() - target).length

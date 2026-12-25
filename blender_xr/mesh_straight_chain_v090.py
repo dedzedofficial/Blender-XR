@@ -306,15 +306,7 @@ class BXR_OT_straighten_chain(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_snap_v086._PAGE
-    entries = tuple(menus.PAGES[parent])
-    if not entries or entries[-1][1] != 'BACK':
-        raise ValueError('Snap Selected wrist page is unavailable')
-    if not any(action == _ENTRY for _label, action in entries):
-        entries = entries[:-1] + (('STRAIGHTEN', _ENTRY), entries[-1])
-    if len(entries) > 12:
-        raise ValueError('Snap Selected page cannot fit Straighten Chain')
-    menus.PAGES[parent] = entries
+    menus.add_entry(mesh_snap_v086._PAGE, 'STRAIGHTEN', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('PROJECT', 'XR_STRAIGHT_PROJECT'),
         ('EVEN PATH', 'XR_STRAIGHT_EVEN'),

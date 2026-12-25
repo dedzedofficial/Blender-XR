@@ -208,15 +208,7 @@ class BXR_OT_quad_pole_select(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_quad_quality_v090._PAGE
-    existing = tuple(menus.PAGES[parent])
-    if not existing or existing[-1][1] != 'BACK':
-        raise ValueError('Quad Quality menu unavailable for native pole inspection')
-    if not any(action == _ENTRY for _label, action in existing):
-        existing = existing[:-1] + (('QUAD POLES', _ENTRY), existing[-1])
-    if len(existing) > 12:
-        raise ValueError('Quad Quality menu has no capacity for Pole Audit')
-    menus.PAGES[parent] = existing
+    menus.add_entry(mesh_quad_quality_v090._PAGE, 'QUAD POLES', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('REPORT', _REPORT),
         ('3-WAY POLES', 'XR_QUAD_POLE_3'),

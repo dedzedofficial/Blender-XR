@@ -189,15 +189,7 @@ class BXR_OT_quad_face_strip(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_select_similar_v090._DIAGNOSTICS
-    buttons = tuple(menus.PAGES[parent])
-    if not buttons or buttons[-1][1] != 'BACK':
-        raise ValueError('Quad face strip needs the existing Diagnostics menu')
-    if not any(action == _ENTRY for _label, action in buttons):
-        buttons = buttons[:-1] + (('QUAD STRIP', _ENTRY), buttons[-1])
-    if len(buttons) > 12:
-        raise ValueError('Mesh Diagnostics is full; quad face strip cannot be added')
-    menus.PAGES[parent] = buttons
+    menus.add_entry(mesh_select_similar_v090._DIAGNOSTICS, 'QUAD STRIP', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('INSPECT STRIP', _REPORT),
         ('BOTH SIDES', 'XR_QUAD_FACE_STRIP_ALL'),

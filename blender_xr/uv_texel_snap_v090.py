@@ -238,15 +238,7 @@ class BXR_OT_uv_texel_snap(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_island_inspector_v090._PAGE
-    current = tuple(menus.PAGES[parent])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('Native UV Island wrist menu is unavailable')
-    if not any(action == _ENTRY for _label, action in current):
-        current = current[:-1] + (('TEXEL SNAP', _ENTRY), current[-1])
-    if len(current) > 12:
-        raise ValueError('UV island menu lacks capacity for Texel Snap')
-    menus.PAGES[parent] = current
+    menus.add_entry(uv_island_inspector_v090._PAGE, 'TEXEL SNAP', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('512 PX', 'XR_UV_TEXEL_512'),
         ('1024 PX', 'XR_UV_TEXEL_1024'),

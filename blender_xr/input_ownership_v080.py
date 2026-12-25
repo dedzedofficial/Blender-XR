@@ -6,7 +6,7 @@ creator diagnostics. It is intentionally pure: existing mode handlers still
 own their state transitions until the staged dispatcher migration is tested.
 """
 
-from . import input_interlock_v090
+from . import input_interlock_v090, menus
 
 
 def _gesture_owner(session, honor_rearm=True):
@@ -175,6 +175,9 @@ def dispatch_command(session, context, action, legacy_handler):
     input_interlock_v090.block_unsafe_commands(session, action)
     if getattr(session, '_xr_command_depth', 0):
         return legacy_handler(session, context, action)
+    if action == menus.NEXT_PAGE:
+        session.menu.chunk += 1
+        return
     validate_command(session, action)
     session._xr_command_depth = 1
     try:

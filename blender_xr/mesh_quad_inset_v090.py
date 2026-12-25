@@ -246,15 +246,7 @@ class BXR_OT_quad_inset(bpy.types.Operator):
 
 
 def install_pages():
-    parent = mesh_select_similar_v090._DIAGNOSTICS
-    current = tuple(menus.PAGES[parent])
-    if not current or current[-1][1] != 'BACK':
-        raise ValueError('Mesh Diagnostics menu unavailable')
-    if not any(action == _ENTRY for _label, action in current):
-        current = current[:-1] + (('QUAD INSET', _ENTRY), current[-1])
-    if len(current) > 12:
-        raise ValueError('Mesh Diagnostics has no capacity for native quad inset')
-    menus.PAGES[parent] = current
+    menus.add_entry(mesh_select_similar_v090._DIAGNOSTICS, 'QUAD INSET', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('DIST .001', 'XR_QUAD_INSET_TINY'),
         ('DIST .01', 'XR_QUAD_INSET_SMALL'),

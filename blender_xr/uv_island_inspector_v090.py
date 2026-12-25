@@ -212,15 +212,7 @@ class BXR_OT_uv_island_select(bpy.types.Operator):
 
 
 def install_pages():
-    original = tuple(menus.PAGES['UV'])
-    if not original or original[-1][1] != 'BACK':
-        raise ValueError('Native Blender UV tools menu is unavailable')
-    if not any(action == _ENTRY for _label, action in original):
-        original = original[:-1] + (
-            ('UV ISLANDS', _ENTRY), original[-1])
-    if len(original) > 12:
-        raise ValueError('UV menu has no capacity for native UV island inspection')
-    menus.PAGES['UV'] = original
+    menus.add_entry('UV', 'UV ISLANDS', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('REPORT', _REPORT),
         ('ACTIVE ISLAND', _SELECT_ACTIVE),

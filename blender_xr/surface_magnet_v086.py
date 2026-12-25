@@ -10,7 +10,7 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
-from . import input_ownership_v080, input_safety_v086, menus, mesh, v065
+from . import input_ownership_v080, input_safety_v086, menus, mesh, transforms, v065
 
 _PAGE = 'XR_SURFACE_MAGNET_086'
 _ACTIONS = frozenset({'XR_SURFACE_PLACE', 'XR_SURFACE_ALIGN'})
@@ -35,11 +35,6 @@ def _object(context):
     if abs(obj.matrix_world.determinant()) < 1e-10:
         raise ValueError('Surface placement requires nonzero object scale')
     return obj
-
-
-def _same(left, right):
-    return all(abs(float(left[i][j]) - float(right[i][j])) <= 1e-5
-               for i in range(4) for j in range(4))
 
 
 def _hit(context, moving, origin, direction):
@@ -134,7 +129,7 @@ def _place(session, context, origin, direction):
     name, ptr, identity, before, align = session._xr_surface_pending
     obj = _object(context)
     if (obj.name != name or obj.as_pointer() != ptr or obj != identity or
-            not _same(obj.matrix_world, before)):
+            not transforms.same_matrix(obj.matrix_world, before)):
         raise ValueError('Object changed since Surface Magnet was armed')
     result = _hit(context, obj, origin, direction)
     if result is None:
@@ -144,7 +139,7 @@ def _place(session, context, origin, direction):
     if not math.isfinite(offset) or not 0.0 <= offset <= 2.0:
         raise ValueError('Invalid Surface Magnet offset')
     after = _plan(before, point, normal, offset, align)
-    if _same(before, after):
+    if transforms.same_matrix(before, after):
         session.status = 'SURFACE MAGNET / ALREADY ALIGNED'
         return False
     history = getattr(session, 'history', None)
@@ -157,7 +152,7 @@ def _place(session, context, origin, direction):
                       else None, identity, ptr, before, after,
                       context.scene.name))
     except Exception:
-        if _same(obj.matrix_world, after):
+        if transforms.same_matrix(obj.matrix_world, after):
             obj.matrix_world = before
             context.view_layer.update()
         raise
@@ -222,7 +217,7 @@ def _history():
                 (obj.data.name if obj.data else None) != data_name):
             raise ValueError('Surface Magnet object changed outside XR history')
         expected = after if backwards else before
-        if not _same(obj.matrix_world, expected):
+        if not transforms.same_matrix(obj.matrix_world, expected):
             raise ValueError('Surface Magnet matrix changed outside XR history')
         obj.matrix_world = (before if backwards else after).copy()
         bpy.context.view_layer.update()
@@ -235,12 +230,7 @@ def _history():
 
 
 def install_pages():
-    parent = tuple(menus.PAGES['LAYOUT_MENU'])
-    if not any(action == 'XR_SURFACE_MENU' for _label, action in parent):
-        if parent[-1][1] != 'BACK' or len(parent) >= 12:
-            raise ValueError('No room for Surface Magnet in Object Layout menu')
-        menus.PAGES['LAYOUT_MENU'] = parent[:-1] + (
-            ('SURFACE', 'XR_SURFACE_MENU'), parent[-1])
+    menus.add_entry('LAYOUT_MENU', 'SURFACE', 'XR_SURFACE_MENU')
     menus.PAGES[_PAGE] = (
         ('PLACE', 'XR_SURFACE_PLACE'),
         ('ALIGN Z', 'XR_SURFACE_ALIGN'),

@@ -354,15 +354,7 @@ def _history():
 
 
 def install_pages():
-    page = tuple(menus.PAGES[_PARENT])
-    if not page or page[-1][1] != 'BACK':
-        raise ValueError('Native Shape Manage page was modified')
-    if not any(action == 'XR_SHAPE_KEYFRAMES_MENU' for _l, action in page):
-        page = page[:-1] + (('KEYFRAMES', 'XR_SHAPE_KEYFRAMES_MENU'),
-                           page[-1])
-    if len(page) > 12:
-        raise ValueError('Shape Manage has no room for native keyframe tools')
-    menus.PAGES[_PARENT] = page
+    menus.add_entry(_PARENT, 'KEYFRAMES', 'XR_SHAPE_KEYFRAMES_MENU')
     menus.PAGES[_PAGE] = (
         ('KEY CURRENT', _CURRENT),
         ('KEY 0', 'XR_SHAPE_KEY_0'),

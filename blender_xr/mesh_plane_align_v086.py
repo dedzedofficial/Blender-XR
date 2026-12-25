@@ -154,14 +154,7 @@ def _apply(session, context, axis):
 
 
 def install_pages():
-    options = tuple(menus.PAGES.get('STEP_MENU', ()))
-    if not options or options[-1][1] != 'BACK':
-        raise ValueError('Mesh Plane Align requires the existing Edit Options page')
-    if not any(action == 'XR_FLAT_MENU' for _label, action in options):
-        options = options[:-1] + (('FLATTEN', 'XR_FLAT_MENU'), options[-1])
-    if len(options) > 12:
-        raise ValueError('Mesh Plane Align would overflow the Edit Options menu')
-    menus.PAGES['STEP_MENU'] = options
+    menus.add_entry('STEP_MENU', 'FLATTEN', 'XR_FLAT_MENU')
     menus.PAGES[_PAGE] = (
         ('FLATTEN X', 'XR_FLAT_X'), ('FLATTEN Y', 'XR_FLAT_Y'),
         ('FLATTEN Z', 'XR_FLAT_Z'),

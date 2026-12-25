@@ -149,14 +149,7 @@ class BXR_OT_timeline_step(bpy.types.Operator):
 
 
 def install_pages():
-    parent = tuple(menus.PAGES.get('LAYOUT_MENU', ()))
-    if not parent or parent[-1][1] != 'BACK':
-        raise ValueError('Native Timeline requires the existing Object Layout menu')
-    if not any(action == 'XR_TIME_MENU' for _label, action in parent):
-        parent = parent[:-1] + (('TIMELINE', 'XR_TIME_MENU'), parent[-1])
-    if len(parent) > 12:
-        raise ValueError('Native Timeline would overflow Object Layout wrist menu')
-    menus.PAGES['LAYOUT_MENU'] = parent
+    menus.add_entry('LAYOUT_MENU', 'TIMELINE', 'XR_TIME_MENU')
     menus.PAGES[_PAGE] = (
         ('-10 FRAMES', 'XR_TIME_PREV_10'),
         ('-1 FRAME', 'XR_TIME_PREV'),

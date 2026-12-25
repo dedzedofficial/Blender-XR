@@ -217,15 +217,7 @@ class BXR_OT_uv_tile_move(bpy.types.Operator):
 
 
 def install_pages():
-    parent = uv_island_inspector_v090._PAGE
-    original = tuple(menus.PAGES[parent])
-    if not original or original[-1][1] != 'BACK':
-        raise ValueError('Native UV island page unavailable for tile movement')
-    if not any(action == _ENTRY for _label, action in original):
-        original = original[:-1] + (('MOVE UV TILE', _ENTRY), original[-1])
-    if len(original) > 12:
-        raise ValueError('Native UV Island page has no capacity for tile movement')
-    menus.PAGES[parent] = original
+    menus.add_entry(uv_island_inspector_v090._PAGE, 'MOVE UV TILE', _ENTRY)
     menus.PAGES[_PAGE] = (
         ('LEFT', 'XR_UV_TILE_LEFT'),
         ('RIGHT', 'XR_UV_TILE_RIGHT'),

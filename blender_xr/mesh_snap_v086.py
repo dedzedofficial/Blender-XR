@@ -181,14 +181,7 @@ def _apply(session, context, action):
 
 
 def install_pages():
-    parent = tuple(menus.PAGES.get('STEP_MENU', ()))
-    if not parent or parent[-1][1] != 'BACK':
-        raise ValueError('Snap Selected requires existing Edit Options page')
-    if not any(action == 'XR_SNAP_MENU' for _label, action in parent):
-        parent = parent[:-1] + (('SNAP', 'XR_SNAP_MENU'), parent[-1])
-    if len(parent) > 12:
-        raise ValueError('Edit Options page has no room for native Snap Selected')
-    menus.PAGES['STEP_MENU'] = parent
+    menus.add_entry('STEP_MENU', 'SNAP', 'XR_SNAP_MENU')
     menus.PAGES[_PAGE] = (
         ('LOCAL GRID', 'XR_SNAP_LOCAL_VERTS'),
         ('WORLD GRID', 'XR_SNAP_WORLD_VERTS'),

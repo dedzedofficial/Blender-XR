@@ -400,8 +400,6 @@ def install_pages():
     updated = tuple(('MANAGE', 'XR_SHAPE_MANAGE_MENU')
                     if action == 'XR_SHAPE_RENAME_MENU' else (label, action)
                     for label, action in prior)
-    if len(updated) > 12:
-        raise ValueError('Shape Manage overflows Shape Key value page')
     menus.PAGES[shape_key_v090._PAGE] = updated
     menus.PAGES[_PAGE] = (
         ('NEW BASIS', 'XR_SHAPE_CREATE_BASIS'),

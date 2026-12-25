@@ -297,14 +297,7 @@ def _patch_history():
 
 
 def install_pages():
-    options = tuple(menus.PAGES.get('STEP_MENU', ()))
-    if not options or options[-1][1] != 'BACK':
-        raise ValueError('Selection Tools requires the existing Edit Options page')
-    if not any(action == 'XR_SEL_MENU' for _label, action in options):
-        options = options[:-1] + (('SELECTION', 'XR_SEL_MENU'), options[-1])
-    if len(options) > 12:
-        raise ValueError('Edit Options menu is full')
-    menus.PAGES['STEP_MENU'] = options
+    menus.add_entry('STEP_MENU', 'SELECTION', 'XR_SEL_MENU')
     menus.TITLES['STEP_MENU'] = 'EDIT OPTIONS'
     more = tuple(menus.PAGES.get('EDIT_MORE', ()))
     menus.PAGES['EDIT_MORE'] = tuple(

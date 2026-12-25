@@ -467,8 +467,6 @@ def install_pages():
         ('RESET RAY', 'XR_PICK_CLEAR'),
         ('BACK', 'BACK'),
     )
-    if len(menus.PAGES[_PAGE]) > 12:
-        raise ValueError('Native precision wrist page exceeds menu capacity')
     menus.TITLES[_PAGE] = 'MESH PRECISION'
     v065.TOOLTIPS.update({
         'XR_PICK_MENU': ('Precision Pick', 'Pick native vertices, edges or faces and cycle exact controller-ray hits'),

@@ -205,14 +205,7 @@ def _history():
 
 
 def install_pages():
-    parent = tuple(menus.PAGES.get('LAYOUT_MENU', ()))
-    if not parent or parent[-1][1] != 'BACK':
-        raise ValueError('Shape Keys requires the existing Object Layout menu')
-    if not any(action == 'XR_SHAPE_MENU' for _label, action in parent):
-        parent = parent[:-1] + (('SHAPE KEYS', 'XR_SHAPE_MENU'), parent[-1])
-    if len(parent) > 12:
-        raise ValueError('No room in existing Object Layout menu for Shape Keys')
-    menus.PAGES['LAYOUT_MENU'] = parent
+    menus.add_entry('LAYOUT_MENU', 'SHAPE KEYS', 'XR_SHAPE_MENU')
     menus.PAGES[_PAGE] = (
         ('PREVIOUS', 'XR_SHAPE_PREVIOUS'),
         ('NEXT', 'XR_SHAPE_NEXT'),
