@@ -260,14 +260,14 @@ _ICON_BY_ACTION = {action: icon for icon, actions in {
         ADD_PLANE
     ''',
     'undo': '''
-        BACK BONE_POSE_RESET_ALL BONE_POSE_RESET_SELECTED CURVE_PREV FOCUS_RESTORE HIER_BACK
+        XR_GUIDE_PREV BACK BONE_POSE_RESET_ALL BONE_POSE_RESET_SELECTED CURVE_PREV FOCUS_RESTORE HIER_BACK
         HIER_PREV HIER_UP UNDO WEIGHT_TARGET_CLEAR XR_ANIM_KEY_PREVIOUS XR_JOIN_RESTORE
         XR_MARKER_PREVIOUS XR_MEASURE_CLEAR XR_SHAPE_KEY_PREVIOUS XR_SHAPE_RESET
         XR_TIME_END_MINUS_1 XR_TIME_END_MINUS_10 XR_TIME_PREV XR_TIME_PREV_10 XR_TIME_REVERSE
         XR_TIME_SET_START XR_TIME_START XR_TIME_START_MINUS_1 XR_TIME_START_MINUS_10
     ''',
     'redo': '''
-        CURVE_NEXT HIER_NEXT MENU_PAGE_NEXT REDO XR_ANIM_KEY_NEXT XR_ARRAY_NEXT XR_MARKER_NEXT
+        XR_GUIDE_NEXT CURVE_NEXT HIER_NEXT MENU_PAGE_NEXT REDO XR_ANIM_KEY_NEXT XR_ARRAY_NEXT XR_MARKER_NEXT
         XR_MIRROR_NEXT XR_PAINT_NEXT XR_SHAPE_KEY_NEXT XR_SHAPE_RENAME_NEXT XR_TIME_END
         XR_TIME_END_PLUS_1 XR_TIME_END_PLUS_10 XR_TIME_NEXT XR_TIME_NEXT_10 XR_TIME_SET_END
         XR_TIME_START_PLUS_1 XR_TIME_START_PLUS_10
@@ -280,7 +280,7 @@ _ICON_BY_ACTION = {action: icon for icon, actions in {
         BONE_EXTRUDE EXTRUDE
     ''',
     'bevel': '''
-        BEVEL
+        BEVEL KNIFE
     ''',
     'inset_faces': '''
         INSET
@@ -320,7 +320,7 @@ _ICON_BY_ACTION = {action: icon for icon, actions in {
         PANEL
     ''',
     'view_camera': '''
-        FLY_TOGGLE HIER_VISIBILITY NAV_MENU RESET
+        XR_GUIDE_MENU FLY_TOGGLE HIER_VISIBILITY NAV_MENU RESET
     ''',
 }.items() for action in actions.split()}
 _IMAGE_SHADER = None
@@ -449,6 +449,7 @@ _FRIENDLY = {
     'MATERIAL_MENU':'MATERIALS', 'NAV_MENU':'TRAVEL', 'RIG_MENU':'RIGGING',
     'DELETE_OBJECT':'DELETE OBJ', 'DELETE_GEOM':'DELETE GEO', 'EDIT_MORE':'MORE',
     'OBJECT_ADVANCED':'OBJECT', 'GEOMETRY_ADVANCED':'GEOMETRY',
+    'XR_GUIDE_MENU':'GUIDE', 'XR_GUIDE_PREV':'PREVIOUS', 'XR_GUIDE_NEXT':'NEXT TIP',
     'RIG_CREATE':'ARMATURE', 'RIG_ADD_BONE':'ADD BONE',
     'RIG_BIND_EMPTY':'EMPTY GROUPS', 'RIG_BIND':'AUTO WEIGHTS',
     'RIG_WEIGHT':'WEIGHT PAINT', 'RIG_CLEAN':'CLEAN WEIGHTS',
@@ -716,7 +717,9 @@ def draw(runtime):
         except (RuntimeError, ValueError, TypeError, AttributeError, ReferenceError):
             # Preview rendering is optional; a GPU failure must not stop XR UI.
             pass
-        from . import hands_v080
+        from . import comfort_v085, hands_v080, knife_v085
+        knife_v085.draw_preview(runtime, shader, draw_batch)
+        comfort_v085.draw(runtime, shader)
         hands_v080.draw(runtime, shader)
     finally:
         gpu.state.depth_test_set(old_depth)

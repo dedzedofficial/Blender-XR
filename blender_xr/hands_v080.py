@@ -65,6 +65,45 @@ def hand_mesh(grip=0.0, trigger=0.0, left=False, finger_curls=None):
     return triangles
 
 
+# SteamVR skeleton: wrist is 1, then thumb and four fingers out to their tips.
+_CHAINS = ((1, 2, 3, 4, 5), (1, 6, 7, 8, 9, 10), (1, 11, 12, 13, 14, 15),
+           (1, 16, 17, 18, 19, 20), (1, 21, 22, 23, 24, 25))
+_WRIST = Vector((0, 0, .049))
+
+
+def joint_mesh(joints, left=False):
+    """Triangles for a tracked skeleton, in the same frame as hand_mesh.
+
+    The hand's own wrist and knuckles give the axes, so no controller-to-model
+    calibration is assumed. Returns None if the joints are degenerate.
+    """
+    points = [Vector(p) for p in joints]
+    wrist = points[1]
+    forward = points[12] - wrist
+    side = points[7] - points[22] if left else points[22] - points[7]
+    if forward.length < .02 or side.length < .01:
+        return None
+    back = -forward.normalized()
+    across = side - back * side.dot(back)
+    if across.length < 1e-4:
+        return None
+    across.normalize()
+    up = back.cross(across)
+
+    def local(index):
+        offset = points[index] - wrist
+        return _WRIST + Vector((offset.dot(across), offset.dot(up), offset.dot(back)))
+
+    triangles = []
+    for finger, chain in enumerate(_CHAINS):
+        width = .021 if finger == 0 else .017
+        for section, (a, b) in enumerate(zip(chain, chain[1:])):
+            # The first section of each chain lies inside the palm.
+            size = .024 if section == 0 else max(width - section * .0024, .008)
+            _cuboid(triangles, local(a), local(b), size, size)
+    return triangles
+
+
 def draw(runtime, shader):
     """Render stereo-compatible GPU geometry from Blender's tracked grip poses."""
     if getattr(runtime.settings, 'hand_display', 'CONTROLLERS') != 'HANDS':
@@ -96,8 +135,12 @@ def draw(runtime, shader):
                 skeletal = getattr(getattr(runtime, 'bridge', None),
                                    'finger_curls', None)
                 individual = skeletal[index] if skeletal is not None else None
-                local_mesh = hand_mesh(grip, trigger, left=index == 0,
-                                       finger_curls=individual)
+                tracked = getattr(getattr(runtime, 'bridge', None), 'joints', None)
+                local_mesh = (joint_mesh(tracked[index], left=index == 0)
+                              if tracked is not None and tracked[index] else None)
+                if local_mesh is None:
+                    local_mesh = hand_mesh(grip, trigger, left=index == 0,
+                                           finger_curls=individual)
                 points = [origin + rotation @ ((point * scale + calibration) * vr_scale)
                           for point in local_mesh]
                 drawing.draw_batch(shader, 'TRIS', points,

@@ -37,7 +37,7 @@ from . import (
     timeline_v090, timeline_markers_v090, timeline_playback_v090, timeline_range_v090,
     color_studio_v080, native_modifiers_v080, native_curves_v080, native_lighting_v080,
     world_atmosphere_v080, assembly_v085, booleans_v085, join_split_v085,
-    texture_paint_v085, input_ownership_v080,
+    texture_paint_v085, comfort_v085, knife_v085, input_ownership_v080,
 )
 
 for _module in (v05, v056, v060, v071):
@@ -68,7 +68,7 @@ TOOLS = (
     timeline_v090, timeline_markers_v090, timeline_playback_v090, timeline_range_v090,
     color_studio_v080, native_modifiers_v080, native_curves_v080, native_lighting_v080,
     world_atmosphere_v080, assembly_v085, booleans_v085, join_split_v085,
-    texture_paint_v085, input_ownership_v080,
+    texture_paint_v085, comfort_v085, knife_v085, input_ownership_v080,
 )
 for _module in TOOLS:
     if _module in (armature_v076, rigging_v076, interaction_v076):
@@ -135,8 +135,9 @@ class BXR_Settings(bpy.types.PropertyGroup):
     triangle_budget: IntProperty(name='Triangle Budget', default=70000, min=0, max=100000000,
         description='Target triangle budget used by the read-only asset readiness audit',
         update=_persist_setting)
-    haptic_feedback: BoolProperty(name='Haptic Feedback', default=False,
-        description='Use short controller vibrations when supported by the active OpenXR runtime',
+    guide_seen: BoolProperty(name='Guide Seen', default=False, update=_persist_setting)
+    haptic_feedback: BoolProperty(name='Haptic Feedback', default=True,
+        description='Short controller vibrations on hover and after edits, when the OpenXR runtime supports them',
         update=_persist_setting)
     precision_mode: BoolProperty(name='Precision Snap', default=False,
         description='Quantize controller-driven geometry tool distances to the configured tool step',
