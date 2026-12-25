@@ -8,7 +8,8 @@ guarded XR-local undo entry and preserves the original world transforms.
 import bpy
 from mathutils import Matrix, Vector
 
-from . import mesh, menus, scene_hierarchy_v080, v065
+from . import menus, mesh, scene_hierarchy_v080, transforms, v065
+from . import commands
 
 _PAGE = 'XR_ASSEMBLY_085'
 
@@ -24,7 +25,7 @@ def _object(context, obj):
         raise ValueError('Unlock and show the object before editing')
     if obj.constraints or obj.parent_type != 'OBJECT':
         raise ValueError('Constrained or bone/vertex parenting needs Blender object properties')
-    if obj.animation_data and (obj.animation_data.action or obj.animation_data.drivers):
+    if transforms.is_animated(obj):
         raise ValueError('Animated parenting needs the native Blender editor')
     return obj
 
@@ -266,12 +267,11 @@ def patch_runtime(Runtime):
         return
     _patch_history()
     install_pages()
-    previous = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous(self, context, action)
+            return commands.PASS
         if action == 'XR_ASSEMBLY_MENU':
             if context.mode != 'OBJECT':
                 raise ValueError('Enter Object Mode before assembling objects')
@@ -289,7 +289,7 @@ def patch_runtime(Runtime):
             if action.startswith('XR_ASSEMBLY_'):
                 _act(self, context, action)
                 return
-        return previous(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_assembly_085_patched = True

@@ -1,3 +1,56 @@
+# Mesh XR v0.8.5
+
+Changes since 0.7.6, the previous version on Blender Extensions.
+
+**Please note:** this release has passed automated tests in Blender 4.2, 4.5, 5.0, 5.2 and 5.3 on Linux, using a simulated headset. It has **not** yet been tested on a physical headset, on SteamVR hand tracking, or with Windows or macOS graphics. Save your work and report problems on GitHub.
+
+## New in this release
+
+**Controls and comfort**
+- Radial menu on your other hand: hold its Trigger, tilt that thumbstick, release to choose. The classic menu is still available.
+- Animated hands, with real finger joints from the optional SteamVR bridge when it supplies them.
+- First-run guide inside the headset (again under Creator, then Travel).
+- Haptic ticks when you point at a button or mesh element. Haptics are now on by default.
+- Precision Grab, hand position calibration and controller diagnostics.
+
+**Modelling**
+- Knife (Edit, More, Geometry): place points and cut straight lines across visible faces. Cuts run edge to edge.
+- Loop and ring selection, select similar, quick selection sets, seam and crease marking.
+- Quad tools: pair triangles, fill holes, bridge, inset, grid, planarise, relax, face strips and quality checks.
+- Snapping, axis snap, exact numeric movement, mirroring, even spacing, straighten, surface placement, weld preview, symmetry and topology checks.
+- Booleans, Join and Separate, Mirror, Array and Curve modifiers.
+- Editable curves, including drawing them with the controller.
+
+**UV, colour and materials**
+- UV island selection, matching, alignment, tile movement, texel snapping and density, winding and seam checks.
+- Texture painting on overlay layers.
+- Colour wheel, RGB sliders, HEX keypad and saved swatches.
+
+**Animation and rigging**
+- Timeline, markers, playback range, transform keyframes and interpolation.
+- Shape keys: create, edit, rename, deform and animate.
+- Two and three bone IK posing, pose comparison, weight mirroring and balancing.
+
+**Scene**
+- Searchable object hierarchy, focus and X-ray, quick layout, lights and world settings.
+- Automatic recovery copies and a pre-export check.
+
+**Platforms**
+- macOS (Apple Silicon and Intel) added alongside Windows and Linux. VR on macOS is experimental.
+
+## Fixes and performance
+- Picking on dense meshes: on a 40,000-face test mesh, repeat picks fell from about 60-125 ms to under 11 ms. The first pick after an edit still takes that long.
+- Menu drawing is about 15 times cheaper.
+- Rotating or scaling an object no longer cancels itself.
+- Cancelling or undoing a pose no longer leaves bones displaced.
+- A refused Blender operation now shows a message instead of ending the VR session.
+- Undo restores deleted objects together with their children.
+- Command handling rebuilt as one list instead of dozens of nested layers.
+
+---
+
+## Historical release notes
+
 # Mesh XR v0.7.6 — merged into main
 
 **Compared with v0.7.5, the most recent published release.** Version 0.7.6 was merged into `main` in [PR #18](https://github.com/dedzedofficial/Blender-XR/pull/18) on 25 October 2026, and the [v0.7.6 GitHub release](https://github.com/dedzedofficial/Blender-XR/releases/tag/v0.7.6) has since been published with an installable ZIP. Blender Extensions publication has not been independently verified.

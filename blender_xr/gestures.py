@@ -109,7 +109,7 @@ class HandBridge:
             self.sequence = seq
             self.last = self.clock()
             return True
-        except (KeyError, ValueError, TypeError, UnicodeDecodeError):
+        except (KeyError, ValueError, TypeError, RecursionError):
             return False
 
     def read(self):

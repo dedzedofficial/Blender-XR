@@ -5,6 +5,7 @@ Creator Hub groups *registered native operations* into one 12-cell XR menu.
 It does not duplicate mesh, rigging or material editing implementations.
 """
 from . import input_ownership_v080, menus, v065
+from . import commands
 
 _LINKS = frozenset({
     'NAV_MENU', 'FOCUS_MENU', 'LAYOUT_MENU', 'OBJECT_ADVANCED',
@@ -45,14 +46,13 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_v080_creator_hub_patched', False):
         return
     install_page()
-    original = Runtime.command
 
     def command(self, context, action):
         # Some Blender operators invoke command on a bare test/runtime proxy
         # before an XR menu exists. Preserve the old dispatch for those calls.
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return original(self, context, action)
+            return commands.PASS
         page = menu.page
         if action == 'CREATOR_MENU':
             if input_ownership_v080.is_editing(self):
@@ -75,11 +75,11 @@ def patch_runtime(Runtime):
                 return
         if page == 'CREATOR' and action in _LINKS:
             # Validate and dispatch through original mode-aware operator code.
-            result = original(self, context, action)
+            result = below(self, context, action)
             if self.menu.page not in {'CREATOR', 'TOOLS'}:
                 self._creator_parent_page = self.menu.page
             return result
-        return original(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    below = commands.layer(Runtime, command)
     Runtime._v080_creator_hub_patched = True

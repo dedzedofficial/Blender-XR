@@ -142,7 +142,7 @@ def run():
              controller_grip_rotation_get=lambda c,h:(1,0,0,0),
              controller_aim_location_get=lambda c,h:(0,0,0),
              controller_grip_location_get=lambda c,h:(0,0,0),
-             viewer_pose_location=(0,-1,0.25),viewer_scale=1)
+             viewer_pose_location=(0,-1,0.25),viewer_pose_rotation=(1,0,0,0),viewer_scale=1)
     fake_context=NS(window_manager=NS(xr_session_state=state))
     original_bpy=runtime.bpy
     try:

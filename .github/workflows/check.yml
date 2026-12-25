@@ -1,0 +1,60 @@
+# Validation only: nothing here publishes a release or uses a secret.
+# Manual on purpose: unattended runs were turned off on 18 November 2026. Add
+# 'push' and 'pull_request' below to check every change automatically.
+name: Validate Mesh XR
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  blender:
+    name: Blender ${{ matrix.blender }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { blender: '4.2.23', python: '3.11' }
+          - { blender: '4.5.18', python: '3.11' }
+          - { blender: '5.0.0', python: '3.11' }
+          - { blender: '5.2.2', python: '3.13' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Blender as a Python module
+        run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxi6 libxkbcommon0 libsm6
+          python -m pip install bpy==${{ matrix.blender }}
+      - run: python -m compileall -q blender_xr tests scripts
+      - run: python scripts/build.py
+      - run: python scripts/run_tests.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesh-xr-${{ matrix.blender }}
+          path: dist/*
+          retention-days: 30
+  desktop-package:
+    name: Desktop package / ${{ matrix.platform }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-2022, macos-15, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Platform, radial and hand-bridge checks, then package
+        run: |
+          python tests/test_platform_support.py
+          python tests/test_v080_controls.py
+          python tests/test_gestures.py
+          python scripts/build.py
+          python tests/test_platform_package.py

@@ -5,26 +5,25 @@ import math
 SECTORS = 8
 ENTRY_THRESHOLD = 0.55
 EXIT_THRESHOLD = 0.40
-# Category actions use their existing Blender menu commands; no duplicate tools.
-CATEGORIES = frozenset((
-    'MODE_MENU', 'MATERIAL_MENU', 'ADD_MENU', 'RIG_MENU', 'NAV_MENU',
-    'EDIT_MORE', 'PARENT_MENU', 'UV_MENU', 'UV_TRANSFORM_MENU',
-    'COLOR_MENU', 'COLOR_ADJUST_MENU', 'MAT_PROPS', 'MAT_SLOTS',
-    'MAT_TEXTURES', 'GEOMETRY_ADVANCED', 'OBJECT_ADVANCED',
-    'MODIFIER_MENU', 'BONE_SELECT_MENU', 'BONE_EDIT_MENU',
-    'BONE_SETTINGS_MENU', 'BONE_OPERATIONS_MENU', 'RIG_EDIT_MENU',
-    'LOOP_CUT_MENU', 'COLOR_PALETTE', 'SCENE_MENU',
-    'COLOR_STUDIO_MENU', 'STUDIO_HSV', 'STUDIO_SWATCHES',
-    'MOD_MIRROR_EDIT_MENU', 'MOD_ARRAY_EDIT_MENU', 'XR_ARRAY_MODES_MENU',
-    'CURVE_MENU', 'CURVE_HANDLE_MENU', 'CURVE_DISPLAY_MENU',
-    'XR_LIGHT_MENU', 'XR_LIGHT_COLOR_MENU', 'XR_LIGHT_SHAPE_MENU',
-    'XR_LIGHT_PRESET_MENU',
-    'XR_WORLD_MENU', 'XR_WORLD_COLOR_MENU', 'XR_WORLD_FOG_MENU',
-    'XR_ASSEMBLY_MENU',
-    'XR_BOOL_MENU',
-    'XR_JOIN_MENU',
-    'XR_PAINT_MENU', 'XR_PAINT_RES_MENU',
-))
+# Category pages whose action does not follow the '..._MENU' naming rule.
+_OTHER_PAGES = frozenset({
+    'EDIT_MORE', 'MAT_PROPS', 'MAT_SLOTS', 'MAT_TEXTURES', 'COLOR_PALETTE',
+    'GEOMETRY_ADVANCED', 'OBJECT_ADVANCED', 'STUDIO_HSV', 'STUDIO_SWATCHES',
+    'HIER_SEARCH', 'HIER_CHILDREN', 'HIER_RENAME', 'XR_NUMERIC_MOVE_DIGITS',
+})
+
+
+class _Categories:
+    """Pages open on recentre; every other action needs a Trigger release.
+
+    A rule instead of a list, so a new menu cannot be forgotten here.
+    """
+
+    def __contains__(self, action):
+        return action.endswith('_MENU') or action in _OTHER_PAGES
+
+
+CATEGORIES = _Categories()
 
 
 def wedge(x, y, previous=None, entry=ENTRY_THRESHOLD, exit=EXIT_THRESHOLD):

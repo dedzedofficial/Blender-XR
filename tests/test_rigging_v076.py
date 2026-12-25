@@ -106,7 +106,7 @@ def main():
         assert controller_probe is not None
         session.begin_tool(bpy.context, origin, aim)
         assert 'V' + str(controller_probe[0]) in session.status, session.status
-        assert session.status.endswith('{:.4f}'.format(controller_probe[1]))
+        assert '= {:.4f}'.format(controller_probe[1]) in session.status
         assert session.tool == 'WEIGHT_SAMPLE'
         assert rigging_v076.sample_vertex_weight(
             obj, Vector((0, -3, 20)), direction) is None

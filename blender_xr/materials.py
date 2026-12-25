@@ -3,6 +3,7 @@
 import colorsys
 import bpy
 import bmesh
+from . import picking
 
 
 PRESET_COLORS = {
@@ -50,17 +51,6 @@ def from_hex(text, alpha=1.0):
     return rgba(values + ((alpha,) if len(values) == 3 else ()))
 
 
-def adjust_hsv(color, hue=0.0, saturation=0.0, value=0.0):
-    """Legacy incremental HSV adjustment kept for compatibility."""
-    red, green, blue, alpha = rgba(color)
-    h, s, v = colorsys.rgb_to_hsv(red, green, blue)
-    h = (h + float(hue)) % 1.0
-    s = max(0.0, min(1.0, s + float(saturation)))
-    v = max(0.0, min(1.0, v + float(value)))
-    red, green, blue = colorsys.hsv_to_rgb(h, s, v)
-    return red, green, blue, alpha
-
-
 def color_hsl(color):
     """Return hue, saturation and lightness in normalized 0..1 ranges."""
     red, green, blue, _alpha = rgba(color)
@@ -75,15 +65,6 @@ def color_from_hsl(hue, saturation, lightness, alpha=1.0):
     lightness = max(0.0, min(1.0, float(lightness)))
     red, green, blue = colorsys.hls_to_rgb(hue % 1.0, lightness, saturation)
     return red, green, blue, max(0.0, min(1.0, float(alpha)))
-
-
-def adjust_hsl(color, hue=0.0, saturation=0.0, lightness=0.0):
-    """Increment an RGBA color in HSL space."""
-    red, green, blue, alpha = rgba(color)
-    h, s, l = color_hsl((red, green, blue, alpha))
-    return color_from_hsl((h + float(hue)) % 1.0,
-                          max(0.0, min(1.0, s + float(saturation))),
-                          max(0.0, min(1.0, l + float(lightness))), alpha)
 
 
 def color_summary(color):
@@ -197,6 +178,7 @@ def assign_color_to_selected_faces(obj, color):
     for face in faces:
         face.material_index = slot
     obj.active_material_index = slot
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     return material, len(faces), slot
 

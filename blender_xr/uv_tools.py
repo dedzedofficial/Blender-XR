@@ -10,6 +10,7 @@ import math
 import bpy
 import bmesh
 from mathutils import Vector
+from . import picking
 
 
 def editable(obj, require_edit=True):
@@ -40,6 +41,7 @@ def _selected_faces(bm):
 
 
 def _update(obj):
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     obj.data.update()
 

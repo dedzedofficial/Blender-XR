@@ -6,6 +6,7 @@ import bpy
 import bmesh
 from bpy.props import EnumProperty, FloatProperty, StringProperty
 from . import materials, statistics, status, uv_tools
+from . import picking
 
 IMAGE_NODE_NAME = 'XR Mesh Image'
 DIAGNOSTIC_PREFIX = 'XR Mesh UV '
@@ -209,6 +210,7 @@ def assign_active_slot(obj):
         raise ValueError('Select one or more faces first')
     for face in faces:
         face.material_index = index
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     return len(faces)
 
@@ -224,6 +226,7 @@ def select_faces_with_active_material(obj):
         selected = face.material_index == index and not face.hide
         face.select_set(selected)
         count += int(selected)
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
     return count
 

@@ -1,5 +1,103 @@
 # Mesh XR changelog
 
+## v0.8.5 — 25 December 2026
+
+Changes since 0.7.6, the previous version on Blender Extensions.
+
+**Please note:** this release has passed automated tests in Blender 4.2, 4.5, 5.0, 5.2 and 5.3 on Linux, using a simulated headset. It has **not** yet been tested on a physical headset, on SteamVR hand tracking, or with Windows or macOS graphics. Save your work and report problems on GitHub.
+
+### New in this release
+
+**Controls and comfort**
+- Radial menu on your other hand: hold its Trigger, tilt that thumbstick, release to choose. The classic menu is still available.
+- Animated hands, with real finger joints from the optional SteamVR bridge when it supplies them.
+- First-run guide inside the headset (again under Creator, then Travel).
+- Haptic ticks when you point at a button or mesh element. Haptics are now on by default.
+- Precision Grab, hand position calibration and controller diagnostics.
+
+**Modelling**
+- Knife (Edit, More, Geometry): place points and cut straight lines across visible faces. Cuts run edge to edge.
+- Loop and ring selection, select similar, quick selection sets, seam and crease marking.
+- Quad tools: pair triangles, fill holes, bridge, inset, grid, planarise, relax, face strips and quality checks.
+- Snapping, axis snap, exact numeric movement, mirroring, even spacing, straighten, surface placement, weld preview, symmetry and topology checks.
+- Booleans, Join and Separate, Mirror, Array and Curve modifiers.
+- Editable curves, including drawing them with the controller.
+
+**UV, colour and materials**
+- UV island selection, matching, alignment, tile movement, texel snapping and density, winding and seam checks.
+- Texture painting on overlay layers.
+- Colour wheel, RGB sliders, HEX keypad and saved swatches.
+
+**Animation and rigging**
+- Timeline, markers, playback range, transform keyframes and interpolation.
+- Shape keys: create, edit, rename, deform and animate.
+- Two and three bone IK posing, pose comparison, weight mirroring and balancing.
+
+**Scene**
+- Searchable object hierarchy, focus and X-ray, quick layout, lights and world settings.
+- Automatic recovery copies and a pre-export check.
+
+**Platforms**
+- macOS (Apple Silicon and Intel) added alongside Windows and Linux. VR on macOS is experimental.
+
+### Fixes and performance
+- Picking on dense meshes: on a 40,000-face test mesh, repeat picks fell from about 60-125 ms to under 11 ms. The first pick after an edit still takes that long.
+- Menu drawing is about 15 times cheaper.
+- Rotating or scaling an object no longer cancels itself.
+- Cancelling or undoing a pose no longer leaves bones displaced.
+- A refused Blender operation now shows a message instead of ending the VR session.
+- Undo restores deleted objects together with their children.
+- Command handling rebuilt as one list instead of dozens of nested layers.
+
+## Pre-release history: v0.9.0 development branch — all open pull requests integrated
+
+Merges #45, #53, #60–#115, #117–#131, #133, #135, #136, #138–#141, #143–#145, #147, #148,
+#150–#152, #155–#160, #162, #163 and #165–#171. Those branches had never been run together in
+Blender; the add-on could not be enabled once they were combined. Fixed while integrating:
+
+- **Startup:** more than twelve buttons on a wrist page raised an error on import. The classic
+  menu now splits long pages, and tools add buttons through `menus.add_entry`.
+- **Controller transforms:** rotating or scaling an object cancelled itself, because rounding was
+  mistaken for an outside edit. Large meshes were also fully re-checked every frame.
+- **Posing:** cancelling, undoing or IK-posing several bones left them displaced. IK now lands
+  within about 2 mm and no longer re-evaluates the scene per joint. Pose selection works on 5.x.
+- **Mesh tools:** Flatten, Snap, Quad Quality, Quad Strips, Quad Grid, and the Inset and Planarise
+  confirmations failed on every use.
+- **Animation:** keying an object and its shape keys no longer blocks both (Blender 4.4+), and a
+  keyed shape key no longer locks its own menu.
+- **Session safety:** a refused Blender operator shows a message instead of ending VR. Malformed
+  hand-bridge packets are ignored on Python 3.11.
+- **Undo:** works for deleted or duplicated objects in the root collection and restores children.
+- **Menus:** the tool/step line was hidden behind buttons, sliders were overprinted, long titles
+  and messages were cut off, and the radial menu showed no messages. Menu drawing costs about
+  0.3 ms per eye instead of 4.5 ms. Menu icons are no longer added to the user's .blend file.
+- **Desktop panel:** an invalid icon name broke the Mesh XR sidebar.
+- Removed unused code and about forty copies of the same menu code; planning documents moved to
+  `docs/archive`.
+
+Not verified: any physical headset, macOS or Windows graphics, or SteamVR hand tracking.
+
+## Pre-release history: v0.9.0 development branch — controller-drawn native Curves
+
+- Added a dominant-controller grip stroke workflow to the existing Shapes → Curve menu.
+- Added a GPU-only preview with explicit Confirm, Close Path and Cancel; no scene data is created before confirmation.
+- Creates a native editable 3D Bézier spline with smoothing, a 128-point cap and one existing XR Curve creation history entry.
+- Added scene/selection fingerprint checks, offhand cancellation, tracking-loss cancellation and neutral-input rearm.
+- Added Blender integration coverage for sampling, jitter filtering, stale-selection refusal, preview cancellation, Undo/Redo and .blend save/reopen.
+- Blender integration tests pass on 4.2, 4.5, 5.0, 5.2 and 5.3; Quest 3/SteamVR acceptance remains outstanding. This is draft branch code, not a release.
+
+## 0.8.5 completion branch — unreleased
+
+- Wrist hierarchy search, native Curve modifier references and signed axes.
+- Separate selected geometry and Extract Copy with retained sources.
+- Fix vertex-group definitions/locks missing from reconstructed Join/Separate redo outputs.
+- Headset HEX keypad, RGB controls and HSV wheel in the existing colour studio.
+- Native light-temperature presets and explicit editable 24-frame flicker animation.
+- Consolidated roadmap with honest implementation/release status and preserved historical ideas.
+- Development runtime, manifest, installer and release notes now identify 0.8.5; stable publication remains blocked until acceptance.
+- Added Mirror/Array/Curve Preview, Apply/Cancel, atomic history, exclusive input capture and tracking-loss rollback.
+- Fixed manual validation skipping the extension-preview job and removed hard-coded 0.8.0 artifact paths.
+
 ## v0.8.0 — alpha 2 safety, precision and diagnostics test build
 
 - Added opt-in controller-hand position calibration (X/Y/Z offsets, hand size and reset) with persisted local settings; visual-only, never moves scene geometry or the editing ray.

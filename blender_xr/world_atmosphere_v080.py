@@ -9,6 +9,7 @@ The fog node is optional, reversible and remains editable in Blender afterwards.
 import bpy
 
 from . import menus, mesh, v065
+from . import commands
 
 _PAGE = 'XR_WORLD_EDIT'
 _FOG_PAGE = 'XR_WORLD_FOG'
@@ -421,12 +422,11 @@ def patch_runtime(Runtime):
         return
     _patch_history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         page = menu.page
         if action == 'XR_WORLD_MENU':
             if any(getattr(self, f, None) for f in (
@@ -451,7 +451,7 @@ def patch_runtime(Runtime):
                 menu.page = _PAGE
             return
         if page not in {_PAGE, _COLOR_PAGE, _FOG_PAGE}:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_WORLD_COLOR_MENU':
             _active(self, context)
             menu.page = _COLOR_PAGE
@@ -467,7 +467,7 @@ def patch_runtime(Runtime):
         if action.startswith('XR_WORLD_') or action.startswith('XR_FOG_'):
             _edit(self, context, action)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_world_atmosphere_patched = True

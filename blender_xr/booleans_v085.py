@@ -8,6 +8,7 @@ guarded and uses full native Mesh snapshots for XR undo/redo.
 import bpy
 
 from . import menus, mesh, v065
+from . import commands
 
 _PAGE = 'XR_BOOLEAN_085'
 _MANAGED = 'Mesh XR Boolean'
@@ -279,12 +280,11 @@ def patch_runtime(Runtime):
         return
     _history_patch()
     install_pages()
-    previous = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous(self, context, action)
+            return commands.PASS
         if action == 'XR_BOOL_MENU':
             _choose(self, context)
             return
@@ -298,7 +298,7 @@ def patch_runtime(Runtime):
             if action.startswith('XR_BOOL_'):
                 _edit(self, context, action)
                 return
-        return previous(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_bool_085_patched = True

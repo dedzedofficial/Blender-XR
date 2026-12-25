@@ -16,23 +16,23 @@ def texture_for(name):
         return None
     cached = _CACHE.get(name)
     if cached is not None:
-        return cached[1]
+        return cached
     path = _ICON_DIR / (name + ".png")
     if not path.is_file():
         _MISSING.add(name)
         return None
     try:
-        image = bpy.data.images.load(str(path), check_existing=True)
-        image.alpha_mode = 'STRAIGHT'
-        texture = gpu.texture.from_image(image)
+        image = bpy.data.images.load(str(path), check_existing=False)
+        try:
+            image.alpha_mode = 'STRAIGHT'
+            texture = gpu.texture.from_image(image)
+        finally:
+            # The GPU texture holds its own reference. Do not leave menu icons
+            # in the artist's file or in the wrist image browser.
+            bpy.data.images.remove(image)
     except (RuntimeError, ValueError, TypeError):
         _MISSING.add(name)
         return None
-    _CACHE[name] = (image, texture)
+    _CACHE[name] = texture
     return texture
 
-
-def clear_cache():
-    """Release Python references; Blender owns the underlying image datablocks."""
-    _CACHE.clear()
-    _MISSING.clear()

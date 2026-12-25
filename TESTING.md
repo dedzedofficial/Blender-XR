@@ -1,5 +1,34 @@
 # Mesh XR testing
 
+## Automated checks
+
+```
+python scripts/build.py                          # installer ZIP and checksum
+python scripts/run_tests.py --blender PATH       # every test in your Blender
+pip install bpy==5.2.2 && python scripts/run_tests.py   # or without Blender installed
+```
+
+On Windows `./dev-local.ps1 -Build -BlenderPath 'C:\Program Files\...\blender.exe'` does the
+same. The `Validate Mesh XR` workflow is manual only (Actions → Run workflow) and runs these on Blender 4.2 LTS, 4.5 LTS, 5.0 and 5.2, plus
+packaging on Windows and macOS. It never publishes anything.
+
+What the newer tests cover:
+
+- `test_menu_sweep_v090.py` presses every wrist-menu button in 30 scenes. A button must work or
+  refuse with a readable message, and Undo/Redo must reproduce the scene exactly.
+- `test_feature_workflows_v090.py` runs multi-step tools to their result and back through history.
+- `test_virtual_headset_v090.py` drives the real frame loop with a simulated OpenXR session.
+- `test_menu_layout_v090.py` checks that menus, messages and tooltips fit and have glyphs.
+
+**None of this replaces a headset.** Comfort, frame rate, controller bindings, haptics and
+visual alignment still need a person with the hardware; use the checklists below. Blender 4.2.0
+itself can crash in mesh undo; use a later 4.2 LTS patch.
+
+The last run of the earlier workflow was 10 November 2026
+([validation](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367176),
+[package](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367369)) and predates
+everything merged since.
+
 ## v0.7.6 Weight Paint Mode and Ctrl+P parenting acceptance
 
 - Use the existing **Mode** menu and select **Weight Paint** while a rig or mesh is selected. Verify the Blender viewport actually enters Weight Paint mode and the VR hand menu changes to the Paint/Erase/Group/Strength/Size controls.
@@ -56,7 +85,7 @@
 **Icon completion criteria:** all seven desktop workspaces, their advanced subpanels and every actionable in-headset page must show a symbol. Test both with texture images working normally and (where practical) when individual texture loading fails, to verify vector fallback. Hover and active highlighting must never paint over the icons. The six intentionally blank HSL slider cells are permitted, because they are slider overlays rather than menu buttons. Keep this at v0.7.6 and draft-only until the checks pass on real OpenXR hardware.
 
 
-Install the **mesh-xr-v0.7.6.zip** produced by the draft pull request's `preview-package` Actions job (not the GitHub repository source ZIP). In Blender's 3D View sidebar open **Blender XR**.
+The historical v0.7.6 preview used the installable `mesh-xr-v0.7.6.zip` from the `preview-package` Actions job, not the GitHub repository source ZIP. That job is not currently available on `main`; see **Current CI and release-gate status** above. For a local candidate, generate the icon textures, run `python scripts/build.py`, and install the resulting `dist/mesh-xr-v<version>.zip` into a clean Blender profile.
 
 - Visit all seven native-icon workspaces at narrow and wide sidebar sizes; check hover tooltips and keyboard navigation.
 - Start and stop a headset session, change controller/hand settings while stopped, toggle the PC headset mirror while running, and recover from tracking loss.
@@ -71,7 +100,7 @@ Install the **mesh-xr-v0.7.6.zip** produced by the draft pull request's `preview
 
 Automated command: `blender --background --factory-startup --python-exit-code 1 --python tests/test_ui_v076.py`.
 
-CI must pass in Blender 4.2.0, 4.5.0, 5.0.0 and 5.2.2, and headset testing must be reviewed before merging this preview into main.
+Before merging a new preview, restore an automatic CI workflow and require passing Blender 4.2.0, 4.5.0, 5.0.0 and 5.2.2 checks. Headset testing must be reviewed separately; the historical green matrix is not evidence for new commits.
 
 ---
 
@@ -79,9 +108,9 @@ CI must pass in Blender 4.2.0, 4.5.0, 5.0.0 and 5.2.2, and headset testing must 
 
 Mesh XR uses automated Blender regression tests plus manual headset/runtime checks. Background Blender can validate geometry, data, UI registration and package behavior, but it cannot prove stereo readability, physical controller feel or runtime-specific tracking behavior.
 
-## Automated matrix
+## Historical automated matrix
 
-GitHub Actions validates the generated extension ZIP with official Linux Blender binaries:
+The last recorded successful GitHub Actions matrix (10 November 2026, run [#42863367176](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367176)) used official Linux Blender binaries for:
 
 - Blender 4.2.0
 - Blender 4.5.0
@@ -90,7 +119,7 @@ GitHub Actions validates the generated extension ZIP with official Linux Blender
 
 Blender 5.0.1 remains intentionally blocked because of its known VR crash.
 
-Every matrix job builds the actual installer, installs it into a clean extension profile, verifies registration, then runs the modeling/navigation/material/UV regression suites.
+In the removed workflow, every matrix job built the installer, installed it into a clean extension profile, verified registration, and ran the modeling/navigation/material/UV regression suites. These steps are not currently scheduled by GitHub Actions on `main`.
 
 ## Core regression coverage
 
@@ -130,7 +159,7 @@ Automated checks cover:
 - UV preview-segment generation.
 - VR page navigation among Materials, properties, UV transform and UV preview.
 
-The v0.6 suite runs on all four supported CI Blender versions. Release publishing separately runs it on Blender 5.2.2 before GitHub/Blender Extensions upload.
+Historically, the v0.6 suite was included in all four Blender matrix jobs, and the release workflow separately ran it on Blender 5.2.2 before GitHub/Blender Extensions upload. Those workflows were removed from `main` on 18 November 2026.
 
 ## v0.6.5 modeling + icon UI regression suite
 
@@ -149,7 +178,7 @@ The v0.6.5 coverage verifies the new modeling and interface layer in addition to
 - Separation of Delete Object from Edit Mode Delete Geometry.
 - Delete Object Undo/Redo restoration behavior.
 
-Release publishing runs the v0.6.5 regression coverage before creating or refreshing the GitHub release and before submitting the package to Blender Extensions.
+The historical release workflow ran the v0.6.5 regression coverage before creating or refreshing a GitHub release and submitting the package to Blender Extensions. The release workflow is not currently present on `main`.
 
 ## v0.7.5 PC View Mode validation
 
@@ -164,7 +193,7 @@ Automated package checks verify that the Mesh XR sidebar uses Blender's native `
 
 ## v0.7.5 workflow expansion
 
-`tests/test_v075_features.py` checks the read-only asset audit, open-boundary versus true non-manifold classification, base versus modifier-evaluated triangle counts, standard starter-rig bone names, two-hand scaling pivot math, operator registration and rig-preflight failure recovery. CI runs it across the supported Blender matrix.
+`tests/test_v075_features.py` checks the read-only asset audit, open-boundary versus true non-manifold classification, base versus modifier-evaluated triangle counts, standard starter-rig bone names, two-hand scaling pivot math, operator registration and rig-preflight failure recovery. This test was included in the historical supported-Blender matrix; no current workflow runs it automatically.
 
 Manual checks still required:
 
@@ -182,7 +211,7 @@ The starter rig is not a production auto-rigger. Complex anatomy, multiple disco
 
 ## v0.7.1 regression and validation
 
-`tests/test_v071.py` validates object rotation, grid snapping, modifier history, modifier-preserving object duplication, safe material deletion, selected-geometry rotation and UV command history. The release workflow calls the entire reusable `check.yml` matrix and must not publish if any supported Blender-version check fails.
+`tests/test_v071.py` validates object rotation, grid snapping, modifier history, modifier-preserving object duplication, safe material deletion, selected-geometry rotation and UV command history. The removed release workflow called the reusable `check.yml` matrix; restore an equivalent required gate before publishing another version.
 
 **Known release gate:** The v0.6.5 modeling/UI regression previously triggered a Blender 4.2 process crash. Before publishing v0.7.1, isolate and resolve this crash on the CI matrix; do not waive that test.
 
@@ -262,3 +291,49 @@ Automated tests are not a substitute for headset validation. When reporting a co
 - Exact steps and result, preferably with logs/video for failures.
 
 Use the public issue tracker for reproducible problems: https://github.com/dedzedofficial/Blender-XR/issues
+
+
+## 0.8.5 completion checks
+
+Run `blender --background --factory-startup --python-exit-code 1 --python tests/test_authoring_completion_v085.py`.
+It covers Curve modifier targets/axes/history, headset HEX preview/cancel, RGB and wheel
+mapping, temperature undo, native flicker keys/history, selected-geometry extraction,
+and vertex-group preservation after redo. Run existing hierarchy/search, colour,
+modifier, curve, light, atmosphere, assembly, Boolean, join and paint regressions too.
+
+Headset acceptance still required: wheel hit/draw alignment, keypad paging, nested
+hierarchy search, Curve target choice, selected mesh split, flicker preview, undo/redo,
+tracking interruption and repeated mode/session changes. Test on a copy of a scene
+with multiple materials, UVs, groups and hidden/locked objects. Record exact hardware,
+Blender/runtime versions and results. No physical test is claimed by automated checks.
+
+Local validation recorded 15 November 2026 for the completion branch:
+all 37 `tests/test_*.py` scripts passed using Blender 4.5.0 for Blender-dependent
+checks and Python for the pure/package checks. The authoring and colour regressions
+also passed after the final hue-preservation adjustment. `scripts/build.py` and
+`git diff --check` passed. Selected new/existing authoring checks also passed on
+Blender 4.3.2. This does not claim the complete 4.2/4.5/5.0/5.2 and Windows/macOS
+matrix or any physical headset acceptance.
+
+
+## 0.8.5 package and preview follow-up
+
+The package metadata now identifies 0.8.5, with RELEASE_CHANNEL set to development.
+`test_modifier_preview_v085.py` checks Apply/Cancel, one-history-entry commits,
+tracking/session-loss rollback, exclusive command capture and protection of external
+modifier edits. `test_release_readiness.py` checks package/document version consistency
+and rejects non-stable publication. The complete local suite has 39 test scripts.
+All 39 passed with Blender 4.5.0 for Blender tests and Python for pure/package tests
+(the stale hand-test version assertion was updated and rerun successfully).
+The extension builds as `mesh-xr-v0.8.5.zip`. The earlier CI validation included
+preview packaging; present validation is local because the workflows were removed.
+
+Headset testing must additionally exercise preview button aiming, offhand cancellation,
+release/rearm, active-object changes and returning to regular radial controls.
+
+Final Linux matrix for the 0.8.5 follow-up: all 39 scripts passed on Blender
+4.2.0, 4.5.0, 5.0.0 and 5.2.2 (Python used for pure/package scripts).
+The 4.5 run's stale version assertion was corrected and its failing test passed
+on rerun; the other three complete matrix runs each reported 39 passed, 0 failed.
+Package integrity, workflow YAML parsing and `git diff --check` also passed.
+Native Windows/macOS jobs and physical headset acceptance remain unverified.

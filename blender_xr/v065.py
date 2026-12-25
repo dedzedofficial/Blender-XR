@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """v0.6.5 icon-first modeling UI, hover help, loop cut and object delete."""
 import time
+import textwrap
 import bpy
 import bmesh
 import gpu
-from mathutils import Vector
 from . import drawing, menus, mesh
 
 CORE_PAGES = {'TOOLS', 'EDIT', 'EDIT_MORE', 'MODE_SELECT', 'LOOP_CUT', 'RIGGING'}
@@ -183,19 +183,6 @@ def _line_icon(action, x, y, w, h):
     return p
 
 
-def _draw_text(menu, shader, label, x, y, pixel=0.0021):
-    points=[]
-    for i,char in enumerate(label.upper()):
-        for row,line in enumerate(drawing.FONT.get(char,drawing.FONT[' '])):
-            for col,value in enumerate(line):
-                if value=='1':
-                    for px,py in drawing.rectangle_points(x+i*6*pixel+col*pixel,
-                                                           y-row*pixel,pixel*.86,pixel*.86):
-                        points.append(menu.world(px,py,0.0032))
-    if points:
-        drawing.draw_batch(shader,'TRIS',points,(0.94,0.98,1,1))
-
-
 def _patch_menu_draw():
     if getattr(drawing.Menu, '_v065_icons', False):
         return
@@ -203,7 +190,7 @@ def _patch_menu_draw():
 
     def draw(self, shader, tool, hover, step, status, settings=None, selection='', select_mode='FACE'):
         original_draw(self, shader, tool, hover, step, status, settings, selection, select_mode)
-        if self.page not in CORE_PAGES or not self.ready or not self.visible:
+        if not self.ready or not self.visible:
             return
         # original_draw paints the hover/selection background BEFORE native icon
         # textures and text. Do not draw opaque rectangles here afterwards:
@@ -212,18 +199,14 @@ def _patch_menu_draw():
         tip=getattr(self,'tooltip_action',None)
         if tip and tip==hover and tip in TOOLTIPS:
             title,desc=TOOLTIPS[tip]
-            try:
-                index=next(i for i,(_l,a) in enumerate(self.buttons) if a==tip)
-            except StopIteration:
-                return
-            bx,by,w,h=drawing.button_rect(index)
             # A dedicated strip above the panel prevents the tooltip from
             # covering controls, selection readouts or the controller ray.
-            ty=0.247
-            tw=0.37
-            drawing.draw_batch(shader,'TRIS',[self.world(px,py,0.0045) for px,py in drawing.rectangle_points(-0.185,ty,tw,0.050)],(0.01,0.02,0.03,0.99))
-            _draw_text(self,shader,title,-0.177,ty+0.037,0.0020)
-            _draw_text(self,shader,desc[:39],-0.177,ty+0.017,0.0015)
+            lines=textwrap.wrap(desc,46)[:3]
+            ty,height=0.247,0.030+0.016*len(lines)
+            drawing.draw_batch(shader,'TRIS',[self.world(px,py,0.0045) for px,py in drawing.rectangle_points(-0.225,ty,0.45,height)],(0.01,0.02,0.03,0.99))
+            drawing.draw_text(self,shader,title,-0.213,ty+height-0.007,drawing.fitted(title,0.426,0.0021),0.0055)
+            for row,line in enumerate(lines):
+                drawing.draw_text(self,shader,line,-0.213,ty+height-0.028-row*0.016,0.0015,0.0055)
     drawing.Menu.draw=draw
     drawing.Menu._v065_icons=True
 
@@ -300,16 +283,18 @@ def _patch_delete_history():
         if not source or source[-1][0]!='DELETE_OBJECT':
             return old_step(self,backwards)
         entry=source[-1]; name,data_name,template,collections=entry[1],entry[2],entry[3],entry[4]
+        children=entry[5] if len(entry)>5 else ()
         obj=bpy.data.objects.get(name)
         if backwards:
             if obj is not None: raise ValueError('Object name is already in use; restart VR')
             if bpy.context.mode!='OBJECT': raise ValueError('Switch to Object Mode before restoring an object')
-            valid=[c for c in collections if c and c.name in bpy.data.collections]
+            valid=mesh.live_collections(collections)
             if not valid: raise ValueError('The original collection was removed')
             restored=template.copy(); restored.data=template.data.copy(); restored.name=name; restored.data.name=data_name
             for collection in valid: collection.objects.link(restored)
             for selected in bpy.context.selected_objects: selected.select_set(False)
             restored.select_set(True); bpy.context.view_layer.objects.active=restored
+            _reparent(restored,children)
         else:
             if obj is None: raise ValueError('The restored object was removed outside Mesh XR')
             if obj.mode!='OBJECT': raise ValueError('Switch to Object Mode before deleting the object again')
@@ -321,6 +306,15 @@ def _patch_delete_history():
     mesh.History._v065_delete_history=True
 
 
+def _reparent(restored,children):
+    """Undo of a delete must not leave the object's children orphaned."""
+    for name,kind,bone,inverse in children:
+        child=bpy.data.objects.get(name)
+        if child is None or child.library or child.parent is not None: continue
+        child.parent=restored; child.parent_type=kind; child.parent_bone=bone
+        child.matrix_parent_inverse=inverse
+
+
 def delete_object_entry(obj):
     if not obj or obj.type!='MESH': raise ValueError('Select a mesh object first')
     if obj.mode!='OBJECT': raise ValueError('Switch to Object Mode before deleting an object')
@@ -329,9 +323,11 @@ def delete_object_entry(obj):
     template=obj.copy(); template.data=obj.data.copy()
     name,data_name=obj.name,obj.data.name
     data=obj.data
+    children=tuple((child.name,child.parent_type,child.parent_bone,
+                    child.matrix_parent_inverse.copy()) for child in obj.children)
     bpy.data.objects.remove(obj,do_unlink=True)
     if data.users==0: bpy.data.meshes.remove(data)
-    return ('DELETE_OBJECT',name,data_name,template,collections)
+    return ('DELETE_OBJECT',name,data_name,template,collections,children)
 
 
 def _patch_world_draw():

@@ -134,6 +134,34 @@ TITLES = {
 }
 
 
+# The classic wrist menu shows this many cells; longer pages are split.
+CELLS = 12
+NEXT_PAGE = 'MENU_PAGE_NEXT'
+
+
+def add_entry(page, label, action):
+    """Add one button before a page's final Back/Exit button, once only.
+
+    Pages may grow past CELLS: Menu.cells and the radial menu both paginate.
+    """
+    entries = tuple(PAGES[page])
+    if any(existing == action for _label, existing in entries):
+        return
+    PAGES[page] = entries[:-1] + ((label, action), entries[-1])
+
+
+def cells(page, chunk=0):
+    """Return the visible cells; every chunk keeps the page's Back button."""
+    entries = buttons(page)
+    if len(entries) <= CELLS:
+        return entries
+    body, last, size = entries[:-1], entries[-1], CELLS - 2
+    count = (len(body) + size - 1) // size
+    chunk %= count
+    return body[chunk * size:(chunk + 1) * size] + (
+        ('MORE {}/{}'.format(chunk + 1, count), NEXT_PAGE), last)
+
+
 def buttons(page):
     return PAGES.get(page, PAGES['TOOLS'])
 

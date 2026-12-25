@@ -2,7 +2,7 @@
 import bpy
 import bmesh
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+from . import picking
 
 SELECT_MODES = ('VERT', 'EDGE', 'FACE')
 
@@ -22,10 +22,46 @@ def editable(obj):
     check_editable(obj)
     if obj.mode != 'EDIT':
         raise ValueError('Enter edit mode first')
-    return bmesh.from_edit_mesh(obj.data)
+    return edit_bmesh(obj)
+
+
+_LIVE_BMESH = None
+
+
+def edit_bmesh(obj):
+    """Return the edit BMesh and keep its Python handle alive.
+
+    Blender invalidates every BMVert/BMEdge/BMFace once the last reference to
+    their BMesh is dropped, so a helper returning elements from a local 'bm'
+    hands back dead objects. Blender still invalidates this handle itself
+    when Edit Mode ends.
+    """
+    global _LIVE_BMESH
+    _LIVE_BMESH = bmesh.from_edit_mesh(obj.data)
+    return _LIVE_BMESH
+
+
+def uv_layer_names(obj):
+    """Copy the UV map names before touching any BMesh element.
+
+    Creating a BMLoop wrapper can reallocate the edit mesh's layer array, so
+    iterating obj.data.uv_layers around BMesh access reads freed memory.
+    """
+    return tuple(layer.name for layer in obj.data.uv_layers)
+
+
+def live_collections(collections):
+    """Filter saved collections, including a scene's root collection.
+
+    The root 'Scene Collection' is not listed in bpy.data.collections, which
+    made Undo refuse objects that lived directly in the scene.
+    """
+    known = [*bpy.data.collections, *(scene.collection for scene in bpy.data.scenes)]
+    return [item for item in collections if item is not None and item in known]
 
 
 def update(obj):
+    picking.invalidate()
     bmesh.update_edit_mesh(obj.data, loop_triangles=True, destructive=True)
 
 
@@ -74,19 +110,17 @@ def set_selection_mode(context, mode):
 def face_hit(obj, origin, direction):
     """Raycast the editable base cage, ignoring hidden faces."""
     bm = editable(obj)
-    bm.verts.ensure_lookup_table()
-    bm.verts.index_update()
-    bm.faces.ensure_lookup_table()
-    bm.faces.index_update()
-    faces = [f for f in bm.faces if f.is_valid and not f.hide]
-    if not faces:
+    tree, indices = picking.faces(obj, bm)
+    if tree is None:
         return None
-    tree = BVHTree.FromPolygons([v.co for v in bm.verts if v.is_valid],
-                                [[v.index for v in f.verts] for f in faces])
-    inv = obj.matrix_world.inverted()
-    hit, _, index, _ = tree.ray_cast(inv @ origin,
-                                     (inv.to_3x3() @ direction).normalized())
-    return (faces[index].index, obj.matrix_world @ hit) if hit is not None else None
+    inv = obj.matrix_world.inverted_safe()
+    local_direction = inv.to_3x3() @ direction
+    if local_direction.length_squared < 1e-12:
+        return None
+    hit, _, index, _ = tree.ray_cast(inv @ origin, local_direction.normalized())
+    if hit is None:
+        return None
+    return indices[index], obj.matrix_world @ hit
 
 
 def element_hit(obj, origin, direction, mode='FACE'):
@@ -138,44 +172,40 @@ def _clear_selection(bm):
 
 
 def select_element(obj, mode, index, additive=False):
+    """Select one native element without clearing on invalid/hidden targets.
+
+    Legacy selection callers (including face picks) retain their original
+    toggle behavior. Validate the destination first so a stale ray index or
+    hidden vertex cannot erase the artist's existing selection on failure.
+    Selection-only writes must not request destructive BMesh topology updates.
+    """
+    if mode not in SELECT_MODES:
+        raise ValueError('Unknown mesh selection mode')
     bm = editable(obj)
+    collection = getattr(bm, {'VERT': 'verts', 'EDGE': 'edges',
+                              'FACE': 'faces'}[mode])
+    collection.ensure_lookup_table()
+    collection.index_update()
+    if not isinstance(index, int) or index < 0 or index >= len(collection):
+        raise ValueError('Selected mesh index is no longer available')
+    element = collection[index]
+    if (not element.is_valid or element.hide or
+            (mode == 'EDGE' and any(
+                vertex.hide or not vertex.is_valid for vertex in element.verts)) or
+            (mode == 'FACE' and any(
+                vertex.hide or not vertex.is_valid for vertex in element.verts))):
+        raise ValueError('Cannot select hidden or deleted mesh geometry')
+    toggled = not element.select if additive else True
     if not additive:
         _clear_selection(bm)
-    if mode == 'VERT':
-        bm.verts.ensure_lookup_table()
-        element = bm.verts[index]
-    elif mode == 'EDGE':
-        bm.edges.ensure_lookup_table()
-        element = bm.edges[index]
-    elif mode == 'FACE':
-        bm.faces.ensure_lookup_table()
-        element = bm.faces[index]
-    else:
-        raise ValueError('Unknown mesh selection mode')
-    if not element.is_valid:
-        raise ValueError('Selected mesh element is no longer valid')
-    element.select_set(not element.select if additive else True)
+    element.select_set(toggled)
     bm.select_flush_mode()
-    update(obj)
+    picking.invalidate()
+    bmesh.update_edit_mesh(obj.data, loop_triangles=False, destructive=False)
 
 
 def select_face(obj, index, additive=False):
     select_element(obj, 'FACE', index, additive)
-
-
-def selected_faces(obj):
-    bm = editable(obj)
-    return [f for f in bm.faces if f.is_valid and f.select and not f.hide]
-
-
-def selected_edges(obj):
-    bm = editable(obj)
-    return [e for e in bm.edges if e.is_valid and e.select and not e.hide]
-
-
-def selected_vertices(obj):
-    bm = editable(obj)
-    return [v for v in bm.verts if v.is_valid and v.select and not v.hide]
 
 
 def selected_geometry(obj, mode=None):
@@ -356,8 +386,35 @@ def apply_tool(obj, tool, amount, segments=2, axis=None, mode=None):
     update(obj)
 
 
+class MeshRollbackFailure(RuntimeError):
+    """A failed native mesh restore requires reviewing the scene and restarting XR."""
+    ends_xr_session = True
+
+
+def _dispose_temporary_meshes(*data_blocks):
+    """Only dispose our owned Blender Mesh datablocks, even after a failed edit."""
+    for data in data_blocks:
+        if data is None:
+            continue
+        try:
+            if bpy.data.meshes.get(data.name) == data:
+                bpy.data.meshes.remove(data)
+        except Exception:
+            # Cleanup errors cannot overwrite a more important edit/restore
+            # exception, but remain visible in Blender's Python console.
+            import traceback
+            traceback.print_exc()
+
+
 def _snapshot_operation(obj, callback):
+    """Run one native edit-mesh transaction with owned snapshot cleanup.
+
+    A callback may fail after partially editing BMesh, or Blender may fail
+    while updating/snapshotting. Never leak either temporary Mesh datablock
+    and never conceal the original exception with a rollback failure.
+    """
     before = snapshot(obj)
+    after = None
     try:
         callback()
         bm = editable(obj)
@@ -366,10 +423,53 @@ def _snapshot_operation(obj, callback):
         update(obj)
         after = snapshot(obj)
         return ('MESH', obj.name, obj.data.name, before, after)
-    except Exception:
-        restore(obj, before)
-        bpy.data.meshes.remove(before)
+    except BaseException:
+        restore_error = None
+        try:
+            restore(obj, before)
+        except Exception as exc:
+            restore_error = exc
+        finally:
+            _dispose_temporary_meshes(after, before)
+        if restore_error is not None:
+            raise MeshRollbackFailure(
+                'Native mesh restore FAILED; review the Blender scene and restart XR'
+            ) from restore_error
         raise
+
+
+def snapshot_and_push(obj, callback, history):
+    """Atomic XR snapshot + history handoff.
+
+    History.push can fail (e.g. while disposing stale redo snapshots).
+    If so, restore the original edit mesh and release both snapshots rather
+    than leaving an untracked edit or leaking Blender mesh datablocks.
+    """
+    if getattr(history, '_xr_mesh_rollback_blocked', False):
+        raise MeshRollbackFailure(
+            'Previous mesh restore failed; review Blender and restart XR')
+    try:
+        entry = _snapshot_operation(obj, callback)
+    except MeshRollbackFailure:
+        history._xr_mesh_rollback_blocked = True
+        raise
+    try:
+        history.push(entry)
+    except BaseException:
+        restore_error = None
+        try:
+            restore(obj, entry[3])
+        except Exception as exc:
+            restore_error = exc
+        finally:
+            _dispose_temporary_meshes(*entry[3:5])
+        if restore_error is not None:
+            history._xr_mesh_rollback_blocked = True
+            raise MeshRollbackFailure(
+                'Failed to restore mesh after history error; restart XR'
+            ) from restore_error
+        raise
+    return entry
 
 
 def delete_selected(obj, mode=None):
@@ -501,25 +601,64 @@ class History:
     def __init__(self):
         self.undo = []
         self.redo = []
+        # A failed Blender ID cleanup must never make an active Undo entry
+        # point at an already removed native snapshot. Retry stale removals
+        # on later pushes and on clear(), outside both live history stacks.
+        self._cleanup_pending = []
+        self._xr_mesh_rollback_blocked = False
 
     @staticmethod
     def release(entry):
         if entry[0] == 'MESH':
             for mesh_data in entry[3:5]:
-                if mesh_data and mesh_data.name in bpy.data.meshes:
-                    bpy.data.meshes.remove(mesh_data)
+                if mesh_data is None:
+                    continue
+                try:
+                    # Names can be reused by Blender. Remove only the *same*
+                    # owned temporary ID, never another mesh with that name.
+                    if bpy.data.meshes.get(mesh_data.name) == mesh_data:
+                        bpy.data.meshes.remove(mesh_data)
+                except ReferenceError:
+                    # Blender can already have disposed the temporary ID;
+                    # deletion is idempotent in this case.
+                    continue
         elif entry[0] == 'CREATE':
-            bpy.data.meshes.remove(entry[3])
+            mesh_data = entry[3]
+            try:
+                if bpy.data.meshes.get(mesh_data.name) == mesh_data:
+                    bpy.data.meshes.remove(mesh_data)
+            except ReferenceError:
+                pass
+
+    def _dispose_stale(self, entries):
+        pending = self._cleanup_pending
+        self._cleanup_pending = []
+        for old in (*pending, *entries):
+            try:
+                self.release(old)
+            except Exception:
+                # A stale ID cleanup failure is not an edit/history failure.
+                # Keep that record for a later retry without leaving its
+                # snapshot reachable from the live Undo/Redo stacks.
+                self._cleanup_pending.append(old)
+                try:
+                    import traceback
+                    traceback.print_exc()
+                except Exception:
+                    pass
 
     def push(self, entry):
         if not entry:
             return
-        for old in self.redo:
-            self.release(old)
+        # Calculate the new history first, before touching any existing
+        # native Mesh datablocks. Commit BOTH stacks together. Releasing
+        # removed redo/oldest Undo snapshots is strictly post-commit and
+        # cannot raise into the caller's mesh.snapshot_and_push rollback.
+        pending_undo = self.undo + [entry]
+        removed = tuple(self.redo) + tuple(pending_undo[:-20])
+        self.undo[:] = pending_undo[-20:]
         self.redo.clear()
-        self.undo.append(entry)
-        while len(self.undo) > 20:
-            self.release(self.undo.pop(0))
+        self._dispose_stale(removed)
 
     def step(self, backwards=True):
         source, dest = (self.undo, self.redo) if backwards else (self.redo, self.undo)
@@ -564,10 +703,7 @@ class History:
                     raise ValueError('A name used by the created object is occupied; restart VR')
                 if bpy.context.mode != 'OBJECT':
                     raise ValueError('Switch to object mode before restoring a primitive')
-                try:
-                    collections = [c for c in entry[4] if not c.library and c.name]
-                except ReferenceError:
-                    raise ValueError('The original collection was removed; restart VR') from None
+                collections = [c for c in live_collections(entry[4]) if not c.library]
                 if not collections:
                     raise ValueError('The original collection was removed; restart VR')
                 obj = bpy.data.objects.new(entry[1], entry[3].copy())
@@ -595,7 +731,10 @@ class History:
         return True
 
     def clear(self):
-        for entry in self.undo + self.redo:
-            self.release(entry)
+        # Dispose history once it is no longer reachable by an active Undo
+        # operation. A failing Blender ID deletion is retained for cleanup
+        # retry, rather than short-circuiting halfway through the stacks.
+        stale = tuple(self.undo) + tuple(self.redo)
         self.undo.clear()
         self.redo.clear()
+        self._dispose_stale(stale)
