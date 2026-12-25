@@ -12,6 +12,7 @@ import bpy
 
 from . import (input_ownership_v080, menus, mesh, runtime, shape_key_structure_v090,
                shape_key_v090, transforms, v065)
+from . import commands
 
 _PAGE = 'XR_SHAPE_KEYFRAMES_090'
 _PARENT = shape_key_structure_v090._PAGE
@@ -381,7 +382,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -413,9 +413,9 @@ def patch_runtime(Runtime):
                     name.upper()[:24], frame, value)
                 return
             raise ValueError('Unsupported Shape Keyframes action')
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_shape_keyframe_090 = True
 
 

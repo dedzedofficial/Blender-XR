@@ -12,6 +12,7 @@ from mathutils import Vector
 
 from . import (input_ownership_v080, menus, mesh, mesh_snap_v086,
                mesh_axis_snap_v090, selection, v065)
+from . import commands
 
 _PAGE = 'XR_FLAT_PLANES_086'
 _SPACES = {'XR_FLAT_LOCAL': 'LOCAL', 'XR_FLAT_WORLD': 'WORLD'}
@@ -187,12 +188,11 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_flat_mesh_086_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_FLAT_MENU':
             _editable(context)
             if input_ownership_v080.is_editing(self):
@@ -215,7 +215,7 @@ def patch_runtime(Runtime):
             if action in _AXES:
                 return _apply(self, context, _AXES[action])
             raise ValueError('Finish or exit Flatten tools first')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_flat_mesh_086_patched = True

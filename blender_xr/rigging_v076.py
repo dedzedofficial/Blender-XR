@@ -11,6 +11,7 @@ import bpy
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 from . import armature_v076, menus
+from . import commands
 
 # Retain one short-lived spatial lookup while successive weight brush samples
 # hit the same unmodified mesh. Edit Mode cannot change topology during a
@@ -914,7 +915,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_v076_rigging_paired', False):
         return
     install_weight_history()
-    original_command = Runtime.command
     original_select = Runtime.select
     original_begin = Runtime.begin_tool
     original_tick = Runtime.tick
@@ -1104,7 +1104,7 @@ def patch_runtime(Runtime):
                 clear_weight_target(self)
         if action == 'RIG_CREATE':
             source = context.view_layer.objects.active
-            result = original_command(self, context, action)
+            result = below(self, context, action)
             arm = context.view_layer.objects.active
             if source and source.type == 'MESH' and arm and arm.type == 'ARMATURE':
                 paired_selection(context, arm, source)
@@ -1117,7 +1117,7 @@ def patch_runtime(Runtime):
             return
         if action == 'RIG_SELECT_ARMATURE':
             ensure_object_mode(context)
-            result = original_command(self, context, action)
+            result = below(self, context, action)
             self.menu.page = 'RIGGING'
             self.tool = 'SELECT'
             return result
@@ -1132,7 +1132,7 @@ def patch_runtime(Runtime):
                 ensure_deform_groups(target, arm)
                 self.status = 'ALREADY BOUND / PAINTED WEIGHTS PRESERVED'
                 return
-            result = original_command(self, context, action)
+            result = below(self, context, action)
             arm['mesh_xr_target_mesh'] = target.name
             ensure_deform_groups(target, arm)
             self.status = 'BOUND ' + target.name.upper() + ' / GROUP ' + active_group(target).name.upper()
@@ -1267,7 +1267,7 @@ def patch_runtime(Runtime):
         if action in {'RIG_CLEAN', 'RIG_AUDIT'}:
             ensure_object_mode(context)
             target = select_mesh(context)
-            result = original_command(self, context, action)
+            result = below(self, context, action)
             self.menu.page = 'RIGGING'
             self.status = action.replace('_', ' ') + ' / ' + target.name.upper()
             return result
@@ -1279,7 +1279,7 @@ def patch_runtime(Runtime):
             current = context.view_layer.objects.active
             if not _valid(context, current, 'ARMATURE'):
                 armature_v076.activate_armature(context)
-            result = original_command(self, context, action)
+            result = below(self, context, action)
             self.tool = 'SELECT'
             self.menu.page = 'RIGGING'
             return result
@@ -1293,14 +1293,14 @@ def patch_runtime(Runtime):
             current = context.view_layer.objects.active
             if current and current.mode == 'POSE':
                 ensure_object_mode(context)
-            return original_command(self, context, action)
+            return commands.PASS
         if action == 'BACK' and self.menu.page == 'WEIGHT_PRECISION':
             self.menu.page = 'WEIGHT_PAINT'
             self.status = 'WEIGHT PAINT / PRECISION CLOSED'
             return
         if action == 'BACK' and self.menu.page == 'WEIGHT_PAINT':
             return command(self, context, 'RIG_EXIT_PAINT')
-        return original_command(self, context, action)
+        return commands.PASS
 
     def begin_tool(self, context, origin, rotation):
         obj = context.view_layer.objects.active
@@ -1403,7 +1403,7 @@ def patch_runtime(Runtime):
                                 'NO TARGET VERTEX - AIM AT MESH'))
         return result
 
-    Runtime.command = command
+    below = commands.layer(Runtime, command)
     Runtime.select = select
     Runtime.begin_tool = begin_tool
     Runtime.tick = tick

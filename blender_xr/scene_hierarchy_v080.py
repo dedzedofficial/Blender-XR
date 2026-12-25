@@ -6,6 +6,7 @@ The list is a snapshot during a menu interaction; an out-of-band rename or
 deletion invalidates the selected row instead of targeting another object.
 """
 from . import menus, v065
+from . import commands
 
 _LIST = 'SCENE_HIERARCHY'
 _ITEM = 'SCENE_HIERARCHY_ITEM'
@@ -232,11 +233,10 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_hierarchy_patched', False):
         return
     install_pages()
-    original_command = Runtime.command
 
     def command(self, context, action):
         if getattr(self, 'menu', None) is None:
-            return original_command(self, context, action)
+            return commands.PASS
         if action == 'SCENE_MENU':
             _require_object_mode(context)
             self._xr_hierarchy_path = []
@@ -338,7 +338,7 @@ def patch_runtime(Runtime):
                     self.menu.page = 'CREATOR'
                     self.status = 'CREATOR HUB'
             else:
-                return original_command(self, context, action)
+                return commands.PASS
             return
         if action.startswith('HIER_ROW_') and self.menu.page == _LIST:
             rows = tuple(getattr(self, '_xr_hierarchy_rows', ()))
@@ -371,7 +371,7 @@ def patch_runtime(Runtime):
             else:
                 _toggle(self, context, obj, action)
             return
-        return original_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_hierarchy_patched = True

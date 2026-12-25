@@ -15,6 +15,7 @@ from . import (input_ownership_v080, menus, mesh, mesh_axis_snap_v090,
                mesh_selection_tools_v086, mesh_weld_preview_v090,
                runtime, selection, uv_island_inspector_v090,
                uv_island_match_v090, v065)
+from . import commands
 
 _PAGE = 'XR_UV_ORIENT_090'
 _CONFIRM_PAGE = 'XR_UV_ORIENT_CONFIRM_090'
@@ -336,7 +337,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_uv_orientation_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -399,9 +399,9 @@ def patch_runtime(Runtime):
                 self.status = 'UV ROTATED / {:.1f} DEG / {} FACES / XR UNDO'.format(
                     degrees, count)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_uv_orientation_090_patched = True
 
 

@@ -11,6 +11,7 @@ import bpy
 from mathutils import Vector
 
 from . import input_ownership_v080, menus, mesh, v065
+from . import commands
 
 _MAIN = 'XR_CURVE_MAIN'
 _HANDLES = 'XR_CURVE_HANDLES'
@@ -449,7 +450,6 @@ def patch_runtime(Runtime):
     _patch_history()
     install_pages()
     curve_stroke_v090.install_pages()
-    previous_command = Runtime.command
     previous_tick = Runtime.tick
     previous_cancel = Runtime.cancel_work
 
@@ -475,7 +475,7 @@ def patch_runtime(Runtime):
             return
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         page = menu.page
         if action == 'CURVE_MENU':
             if input_ownership_v080.owner(self) not in {'IDLE', 'RADIAL'}:
@@ -501,7 +501,7 @@ def patch_runtime(Runtime):
                 _page(self, context)
             return
         if page not in {_MAIN, _HANDLES, _DISPLAY}:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action in {'CURVE_HANDLE_MENU', 'CURVE_DISPLAY_MENU'}:
             _page(self, context, _HANDLES if action == 'CURVE_HANDLE_MENU' else _DISPLAY)
             return
@@ -518,9 +518,9 @@ def patch_runtime(Runtime):
         if action.startswith('CURVE_'):
             _edit(self, context, action)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
     Runtime.cancel_work = cancel_work
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.tick = tick
     Runtime._xr_native_curves_patched = True

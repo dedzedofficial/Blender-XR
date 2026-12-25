@@ -10,6 +10,7 @@ import bpy
 
 from . import (input_ownership_v080, menus, mesh, runtime,
                timeline_v090, v065)
+from . import commands
 
 _PAGE = 'XR_TIME_RANGE_090'
 _QUICK_PAGE = 'XR_TIME_JUMPS_090'
@@ -233,7 +234,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -266,9 +266,9 @@ def patch_runtime(Runtime):
                     state[0], 'XR UNDO READY' if changed else 'UNCHANGED')
                 return
             raise ValueError('Unknown native timeline range control')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_timeline_range_090_patched = True
 
 

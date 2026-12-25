@@ -11,6 +11,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 from . import actions, input_ownership_v080, menus, mesh, native_curves_v080, v065
+from . import commands
 
 _HOME = 'XR_LIGHT_HOME'
 _EDIT = 'XR_LIGHT_EDIT'
@@ -588,8 +589,8 @@ def patch_runtime(Runtime):
         return
     _patch_history()
     install_pages()
-    previous_command, previous_tick, previous_cancel = (
-        Runtime.command, Runtime.tick, Runtime.cancel_work)
+    previous_tick = Runtime.tick
+    previous_cancel = Runtime.cancel_work
 
     def cancel_work(self):
         _cancel_pending(self)
@@ -608,7 +609,7 @@ def patch_runtime(Runtime):
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         page = menu.page
         if action == 'XR_LIGHT_MENU':
             if input_ownership_v080.owner(self) not in {'IDLE', 'RADIAL'}:
@@ -634,7 +635,7 @@ def patch_runtime(Runtime):
                 _page(self, context)
                 return
         if page not in {_EDIT, _COLOR, _SHAPE, _PRESETS}:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action in {'XR_LIGHT_COLOR_MENU', 'XR_LIGHT_SHAPE_MENU',
                       'XR_LIGHT_PRESET_MENU'}:
             subpage = {'XR_LIGHT_COLOR_MENU': _COLOR,
@@ -651,9 +652,9 @@ def patch_runtime(Runtime):
         if action.startswith('XR_LIGHT_'):
             _mutate(self, context, action)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
     Runtime.cancel_work = cancel_work
     Runtime.tick = tick
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_lights_patched = True

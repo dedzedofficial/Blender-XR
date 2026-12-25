@@ -9,6 +9,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from . import menus, mesh, scene_hierarchy_v080, transforms, v065
+from . import commands
 
 _PAGE = 'XR_ASSEMBLY_085'
 
@@ -266,12 +267,11 @@ def patch_runtime(Runtime):
         return
     _patch_history()
     install_pages()
-    previous = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous(self, context, action)
+            return commands.PASS
         if action == 'XR_ASSEMBLY_MENU':
             if context.mode != 'OBJECT':
                 raise ValueError('Enter Object Mode before assembling objects')
@@ -289,7 +289,7 @@ def patch_runtime(Runtime):
             if action.startswith('XR_ASSEMBLY_'):
                 _act(self, context, action)
                 return
-        return previous(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_assembly_085_patched = True

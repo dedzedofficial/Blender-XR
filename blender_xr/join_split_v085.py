@@ -14,6 +14,7 @@ import uuid
 import bpy
 
 from . import menus, mesh, v065
+from . import commands
 
 _PAGE = 'XR_JOIN_SPLIT_085'
 _MARKER = '_meshxr_parts_group'
@@ -426,12 +427,11 @@ def patch_runtime(Runtime):
         return
     _history_patch()
     install_pages()
-    previous = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous(self, context, action)
+            return commands.PASS
         if action == 'XR_JOIN_MENU':
             if context.mode != 'OBJECT':
                 raise ValueError('Switch to Object Mode for Join/Separate')
@@ -448,7 +448,7 @@ def patch_runtime(Runtime):
             if action.startswith('XR_JOIN_'):
                 _create(self, context, action)
                 return
-        return previous(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_parts_085_patched = True

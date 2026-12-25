@@ -2,11 +2,11 @@
 """Material, texture and desktop v0.6 controls for XR Mesh."""
 import colorsys
 from pathlib import Path
-from . import picking
 import bpy
 import bmesh
 from bpy.props import EnumProperty, FloatProperty, StringProperty
 from . import materials, statistics, status, uv_tools
+from . import picking
 
 IMAGE_NODE_NAME = 'XR Mesh Image'
 DIAGNOSTIC_PREFIX = 'XR Mesh UV '

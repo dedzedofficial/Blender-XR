@@ -13,6 +13,7 @@ from bpy.props import StringProperty
 from mathutils import Vector
 
 from . import menus
+from . import commands
 
 
 # Each page has at most twelve 2-column VR buttons, leaving the bottom status
@@ -422,7 +423,6 @@ def patch_runtime(Runtime):
     old_select = Runtime.select
     old_begin_tool = Runtime.begin_tool
     old_tick = Runtime.tick
-    old_command = Runtime.command
     old_cancel = Runtime.cancel_work
 
     def object_hit(self, context, origin, direction):
@@ -560,7 +560,7 @@ def patch_runtime(Runtime):
             if getattr(self, 'bone_drag', None):
                 raise ValueError('Release your bone move before using another tool')
             if action == 'RIG_ADD_BONE':
-                return old_command(self, context, action)
+                return commands.PASS
             self.status = perform_edit_action(context, action).upper()
             return
         if action == 'RIG_ADD_BONE' and context.view_layer.objects.active:
@@ -571,13 +571,13 @@ def patch_runtime(Runtime):
                     raise ValueError('Blender could not add a bone')
                 self.status = 'BONE ADDED'
                 return
-        return old_command(self, context, action)
+        return commands.PASS
 
     Runtime.object_hit = object_hit
     Runtime.select = select
     Runtime.begin_tool = begin_tool
     Runtime.tick = tick
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.cancel_work = cancel_work
     Runtime._v076_armature_patched = True
 

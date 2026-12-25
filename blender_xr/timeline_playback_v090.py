@@ -9,6 +9,7 @@ mesh.History; explicit frame steps continue to use timeline_v090 history.
 import bpy
 
 from . import input_ownership_v080, menus, runtime, timeline_v090, v065
+from . import commands
 
 _TOGGLE = 'XR_TIME_PLAY_PAUSE'
 _REVERSE = 'XR_TIME_REVERSE'
@@ -106,7 +107,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_native_timeline_playback_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -117,9 +117,9 @@ def patch_runtime(Runtime):
             self.status = 'BLENDER TIMELINE / ' + result + ' / FRAME ' + str(
                 context.scene.frame_current)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_timeline_playback_patched = True
 
 

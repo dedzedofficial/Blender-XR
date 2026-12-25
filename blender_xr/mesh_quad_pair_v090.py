@@ -14,6 +14,7 @@ import bmesh
 from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
                mesh_topology_audit_v090, mesh_weld_preview_v090, runtime,
                selection, v065)
+from . import commands
 
 _PAGE = 'XR_QUAD_PAIR_090'
 _CONFIRM_PAGE = 'XR_QUAD_PAIR_CONFIRM_090'
@@ -306,7 +307,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_native_quad_pair_090_patched', False):
         return
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -356,9 +356,9 @@ def patch_runtime(Runtime):
             self.status = 'QUAD CREATED / {} FACES / {} QUADS / XR UNDO'.format(
                 faces, quads)
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_quad_pair_090_patched = True
 
 

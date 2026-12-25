@@ -15,6 +15,7 @@ import bpy
 
 from . import (input_ownership_v080, menus, mesh, runtime, shape_key_rename_v090,
                shape_key_v090, transforms, v065)
+from . import commands
 
 _PAGE = 'XR_SHAPE_MANAGE_090'
 _CONFIRM = 'XR_SHAPE_CREATE_CONFIRM_090'
@@ -438,12 +439,11 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    prior_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return prior_command(self, context, action)
+            return commands.PASS
         if action == 'XR_SHAPE_MENU':
             # The older Shape Value menu required an existing non-Basis key;
             # entering Manage must also work on a mesh with *no* Basis.
@@ -495,9 +495,9 @@ def patch_runtime(Runtime):
                 return
             if action != 'XR_SHAPE_RENAME_MENU':
                 raise ValueError('Choose Basis, Add, Duplicate or Rename')
-        return prior_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_shape_structure_090_patched = True
 
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-from . import picking
 import bpy
 import bmesh
 from mathutils import Vector
+from . import picking
 
 SELECT_MODES = ('VERT', 'EDGE', 'FACE')
 

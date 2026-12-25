@@ -10,6 +10,7 @@ import math
 import bpy
 
 from . import input_ownership_v080, menus, mesh, rigging_v076, runtime, v065
+from . import commands
 
 _PAGE = 'WEIGHT_MIRROR_086'
 _ACTIONS = {'WEIGHT_NORMALIZE_ALL': 'NORMALIZE',
@@ -329,7 +330,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -348,9 +348,9 @@ def patch_runtime(Runtime):
             self.status = '{} / {} VERTICES / {} LOCKED SKIPPED'.format(
                 _ACTIONS[action], count, skipped)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_weight_balance_086_patched = True
 
 

@@ -16,6 +16,7 @@ from bpy.props import FloatProperty
 
 from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
                mesh_select_similar_v090, runtime, selection, v065)
+from . import commands
 
 _PAGE = 'XR_WELD_PREVIEW_090'
 _CONFIRM = 'XR_WELD_CONFIRM_090'
@@ -264,7 +265,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_native_weld_preview_090_patched', False):
         return
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -310,9 +310,9 @@ def patch_runtime(Runtime):
             if plan is None:
                 raise ValueError('Weld preview expired; preview again')
             return _commit(self, context, plan)
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_weld_preview_090_patched = True
 
 

@@ -14,6 +14,7 @@ from mathutils import Vector
 from . import (input_ownership_v080, menus, mesh, mesh_axis_snap_v090,
                mesh_selection_tools_v086, mesh_snap_v086, runtime,
                selection, v065)
+from . import commands
 
 _PAGE = 'XR_NUMERIC_MOVE_090'
 _DIGITS_PAGE = 'XR_NUMERIC_MOVE_DIGITS_090'
@@ -267,7 +268,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_numeric_mesh_move_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -277,7 +277,7 @@ def patch_runtime(Runtime):
             _start(self, context)
             return
         if page not in {_PAGE, _DIGITS_PAGE}:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'BACK':
             if page == _DIGITS_PAGE:
                 self.menu.page = _PAGE
@@ -330,7 +330,7 @@ def patch_runtime(Runtime):
             raise ValueError('Choose axis/space, type a distance or Apply')
         _status(self, 'READY')
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_numeric_mesh_move_090_patched = True
 
 

@@ -7,6 +7,7 @@ Recall uses the existing XR selection-history implementation and its Undo/Redo.
 """
 from . import (input_ownership_v080, menus, mesh_selection_tools_v086,
                selection, v065)
+from . import commands
 
 _PAGE = 'XR_SELECTION_SLOTS_090'
 _SELECTION_PAGE = mesh_selection_tools_v086._PAGE
@@ -182,12 +183,11 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_quicksets_090_patched', False):
         return
     install_pages()
-    original_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return original_command(self, context, action)
+            return commands.PASS
         if action == 'XR_SLOT_MENU':
             _check_owner(self)
             _current(context)
@@ -223,7 +223,7 @@ def patch_runtime(Runtime):
         if menu.page == _FLOWS_PAGE and action == 'XR_SEL_BOUNDARY':
             _check_owner(self)
             return mesh_selection_tools_v086._apply(self, context, action)
-        return original_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_quicksets_090_patched = True

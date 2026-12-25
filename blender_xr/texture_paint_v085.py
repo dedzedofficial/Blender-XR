@@ -14,6 +14,7 @@ import bpy
 from mathutils import Vector
 
 from . import input_ownership_v080, menus, mesh, native_curves_v080, v065
+from . import commands
 
 _PAGE = 'XR_TEXTURE_PAINT_085'
 _RES_PAGE = 'XR_TEXTURE_RES_085'
@@ -662,8 +663,8 @@ def patch_runtime(Runtime):
         return
     _history_patch()
     install_pages()
-    previous_command, previous_tick, previous_cancel = (
-        Runtime.command, Runtime.tick, Runtime.cancel_work)
+    previous_tick = Runtime.tick
+    previous_cancel = Runtime.cancel_work
 
     def cancel_work(self):
         _cancel(self, True)
@@ -682,7 +683,7 @@ def patch_runtime(Runtime):
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_PAINT_MENU':
             _open(self, context)
             return
@@ -726,9 +727,9 @@ def patch_runtime(Runtime):
             if action == 'XR_PAINT_SAVE':
                 _save(self, context)
                 return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.tick = tick
     Runtime.cancel_work = cancel_work
     Runtime._xr_paint_085_patched = True

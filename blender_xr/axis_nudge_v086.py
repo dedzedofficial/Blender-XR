@@ -12,6 +12,7 @@ import bmesh
 from mathutils import Vector
 
 from . import input_ownership_v080, menus, mesh, transforms, v065, v071
+from . import commands
 
 _PAGE = 'XR_AXIS_NUDGE_086'
 _PRESETS = {
@@ -140,12 +141,11 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_axis_nudge_086_patched', False):
         return
     install_pages()
-    previous = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous(self, context, action)
+            return commands.PASS
         if action == 'XR_NUDGE_MENU':
             _eligible(context)
             if input_ownership_v080.is_editing(self):
@@ -175,7 +175,7 @@ def patch_runtime(Runtime):
                 if len(parts) == 4 and parts[2] in 'XYZ' and parts[3] in ('POS', 'NEG'):
                     _nudge(context, self, parts[2], 1 if parts[3] == 'POS' else -1)
                     return
-        return previous(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_axis_nudge_086_patched = True

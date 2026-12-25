@@ -8,6 +8,7 @@ persistent mesh/rig data is created. Frame history is guarded per scene.
 import bpy
 
 from . import input_ownership_v080, menus, mesh, runtime, v065
+from . import commands
 
 _PAGE = 'XR_TIMELINE_090'
 _ACTIONS = {
@@ -180,7 +181,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -204,9 +204,9 @@ def patch_runtime(Runtime):
             self.status = ('FRAME {} / {}'.format(
                 state[0], 'UNDO READY' if changed else 'UNCHANGED'))
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_timeline_090_patched = True
 
 

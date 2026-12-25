@@ -15,6 +15,7 @@ from mathutils import Vector
 from . import (input_ownership_v080, menus, mesh, mesh_plane_align_v086,
                mesh_selection_tools_v086, mesh_snap_v086,
                precision_selection_v086, runtime, selection, v065)
+from . import commands
 
 _PAGE = 'XR_ACTIVE_FACE_PLANE_090'
 _CONFIRM_PAGE = 'XR_ACTIVE_FACE_PLANE_CONFIRM_090'
@@ -296,7 +297,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_active_face_plane_090_patched', False):
         return
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -357,9 +357,9 @@ def patch_runtime(Runtime):
             self.menu.page = _PAGE
             self.status = 'ACTIVE FACE PLANE / {} VERTICES / XR UNDO'.format(moved)
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_active_face_plane_090_patched = True
 
 

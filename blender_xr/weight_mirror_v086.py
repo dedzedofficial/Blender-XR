@@ -12,6 +12,7 @@ import bpy
 from mathutils.kdtree import KDTree
 
 from . import input_ownership_v080, menus, rigging_v076, runtime, v065
+from . import commands
 
 _TUNE = 'WEIGHT_TUNE_086'
 _MIRROR = 'WEIGHT_MIRROR_086'
@@ -207,7 +208,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_weight_mirror_086_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -226,7 +226,7 @@ def patch_runtime(Runtime):
             if page == _TUNE and action in {
                     'WEIGHT_STRENGTH_DOWN', 'WEIGHT_STRENGTH_UP',
                     'WEIGHT_RADIUS_DOWN', 'WEIGHT_RADIUS_UP'}:
-                return previous_command(self, context, action)
+                return commands.PASS
             if page == _MIRROR and action in _TOLERANCES:
                 _eligible(context)
                 self.settings.weight_mirror_tolerance = _TOLERANCES[action]
@@ -244,9 +244,9 @@ def patch_runtime(Runtime):
                 self.status = 'X MIRROR / {} CHANGED / {} MATCHED'.format(count, paired)
                 return
             raise ValueError('Use the active Weight Paint submenu actions')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_weight_mirror_086_patched = True
 
 

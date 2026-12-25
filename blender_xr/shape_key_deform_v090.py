@@ -17,6 +17,7 @@ from mathutils.kdtree import KDTree
 
 from . import (input_ownership_v080, menus, mesh, runtime, shape_key_v090,
                shape_key_structure_v090, v065)
+from . import commands
 
 _PAGE = 'XR_SHAPE_DEFORM_090'
 _TAG = 'XR_SHAPE_DEFORM_090'
@@ -293,7 +294,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    prior_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -328,9 +328,9 @@ def patch_runtime(Runtime):
                     count, 'XR UNDO READY' if changed else 'NO CHANGE')
                 return
             raise ValueError('Choose Reset, Mirror or a local tolerance')
-        return prior_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_shape_deformation_090_patched = True
 
 

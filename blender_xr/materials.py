@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shared material helpers for Blender XR."""
 import colorsys
-from . import picking
 import bpy
 import bmesh
+from . import picking
 
 
 PRESET_COLORS = {

@@ -13,6 +13,7 @@ import bpy
 from . import (animation_interpolation_v090 as interp, input_ownership_v080,
                menus, mesh, shape_keyframes_v090, transform_keyframes_v090,
                v065)
+from . import commands
 
 _PAGE = 'XR_KEY_DELETE_CONFIRM_090'
 _OPEN = 'XR_KEY_DELETE_MENU'
@@ -224,7 +225,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -260,7 +260,7 @@ def patch_runtime(Runtime):
             self.status = ('NATIVE KEY DELETED / FRAME {} / XR UNDO READY'.format(
                 pending['captured']['frame']))
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_confirmed_key_delete_090_patched = True

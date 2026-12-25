@@ -11,6 +11,7 @@ import bpy
 from mathutils import Vector
 
 from . import input_ownership_v080, menus, mesh, transforms, v065
+from . import commands
 
 _PAGE = 'XR_MEASURE_APPLY_086'
 _AXES = {
@@ -178,11 +179,10 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         if getattr(self, 'menu', None) is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_MEASURE_MENU':
             if input_ownership_v080.is_editing(self):
                 raise ValueError('Finish the active controller edit first')
@@ -210,7 +210,7 @@ def patch_runtime(Runtime):
                 axis, sign = _AXES[action]
                 return _move(self, context, axis, sign)
             raise ValueError('Unknown Measure Apply command')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_measure_apply_086_patched = True

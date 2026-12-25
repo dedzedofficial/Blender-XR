@@ -6,12 +6,13 @@ mesh as Blender integer attributes on the selected POINT/EDGE/FACE domain.
 They survive .blend reload and native edit operations. No duplicate mesh
 or proprietary serialized selection object is created.
 """
-from . import picking
 import bmesh
 import bpy
 
 from . import (input_ownership_v080, menus, mesh, selection_quicksets_v090,
                v065)
+from . import commands
+from . import picking
 
 _PAGE = 'XR_PERSISTENT_SELECTION_090'
 _PARENT = selection_quicksets_v090._PAGE
@@ -240,7 +241,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -271,7 +271,7 @@ def patch_runtime(Runtime):
             if action in _LOAD:
                 return _load(self, context, _LOAD[action])
             raise ValueError('Unknown native persistent selection command')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_persistent_selection_090_patched = True

@@ -12,6 +12,7 @@ from mathutils import Vector
 
 from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
                mesh_snap_v086, selection, v065)
+from . import commands
 
 _PAGE = 'XR_SNAP_AXIS_090'
 _AXES = {'XR_SNAP_AXIS_X': 0, 'XR_SNAP_AXIS_Y': 1, 'XR_SNAP_AXIS_Z': 2}
@@ -211,12 +212,11 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_axis_snap_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if menu.page == mesh_snap_v086._PAGE and action == 'XR_SNAP_AXIS_MENU':
             mesh_snap_v086._eligible(context)
             if input_ownership_v080.is_editing(self):
@@ -241,7 +241,7 @@ def patch_runtime(Runtime):
             if action in _AXES:
                 return _apply(self, context, _AXES[action])
             raise ValueError('Use Axis Snap settings or Back')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_axis_snap_090_patched = True

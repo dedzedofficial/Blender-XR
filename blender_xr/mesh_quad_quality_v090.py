@@ -12,6 +12,7 @@ import bpy
 from . import (input_ownership_v080, menus, mesh_selection_tools_v086,
                mesh_select_similar_v090, runtime, selection,
                selection_quicksets_v090, v065)
+from . import commands
 
 _PAGE = 'XR_QUAD_QUALITY_090'
 _ENTRY = 'XR_QUAD_QUALITY_MENU'
@@ -241,7 +242,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_quad_quality_090_patched', False):
         return
     install_pages()
-    prior_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -269,9 +269,9 @@ def patch_runtime(Runtime):
             if action in _CHOICES:
                 return _select(self, context, action)
             raise ValueError('Choose a native quad issue or quality threshold')
-        return prior_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_quad_quality_090_patched = True
 
 

@@ -8,6 +8,7 @@ Armature datablock remains authoritative in the saved project.
 import bpy
 
 from . import input_ownership_v080, menus, mesh, v065
+from . import commands
 
 _TAG = 'XR_REST_POSE_VIEW_090'
 _ACTIONS = {'XR_POSE_SHOW_REST': 'REST', 'XR_POSE_SHOW_POSE': 'POSE'}
@@ -126,7 +127,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    original_command = Runtime.command
 
     def command(self, context, action):
         if action in _ACTIONS:
@@ -136,7 +136,7 @@ def patch_runtime(Runtime):
             self.status = ('ARMATURE ' + mode + ' VIEW / ' +
                            ('XR UNDO READY' if changed else 'UNCHANGED'))
             return
-        return original_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_pose_compare_090_patched = True

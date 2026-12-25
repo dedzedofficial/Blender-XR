@@ -9,6 +9,7 @@ import bpy
 
 from . import (hierarchy_rename_v086, input_ownership_v080, menus, mesh,
                shape_key_v090, v065)
+from . import commands
 
 _PAGE = 'XR_SHAPE_RENAME_090'
 _BACK_PAGE = shape_key_v090._PAGE
@@ -212,17 +213,16 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_SHAPE_RENAME_MENU' and menu.page == _BACK_PAGE:
             _begin(self, context)
             return
         if menu.page != _PAGE:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action in {'BACK', 'XR_SHAPE_RENAME_CANCEL'}:
             _cancel(self)
             return
@@ -258,5 +258,5 @@ def patch_runtime(Runtime):
             raise ValueError('Finish or cancel the Shape Key rename first')
         _keyboard(self)
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_shape_rename_090_patched = True

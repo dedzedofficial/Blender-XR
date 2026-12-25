@@ -15,6 +15,7 @@ from mathutils import Vector
 from . import (input_ownership_v080, menus, mesh, mesh_axis_snap_v090,
                mesh_quad_quality_v090, mesh_selection_tools_v086,
                mesh_weld_preview_v090, runtime, selection, v065)
+from . import commands
 
 _PAGE = 'XR_QUAD_RELAX_090'
 _CONFIRM_PAGE = 'XR_QUAD_RELAX_CONFIRM_090'
@@ -281,7 +282,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_quad_interior_relax_090_patched', False):
         return
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -337,9 +337,9 @@ def patch_runtime(Runtime):
             self._xr_precision_last_ray = None
             self.status = 'QUAD RELAX / {} VERTICES / XR UNDO READY'.format(changed)
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_quad_interior_relax_090_patched = True
 
 

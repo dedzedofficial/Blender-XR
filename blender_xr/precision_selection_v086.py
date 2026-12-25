@@ -22,6 +22,7 @@ from mathutils.bvhtree import BVHTree
 from . import (armature_v076, input_ownership_v080, mesh, menus, selection,
                mesh_axis_snap_v090, mesh_selection_tools_v086,
                selection_quicksets_v090, v065)
+from . import commands
 
 _PAGE = 'XR_PRECISION_PICK_086'
 _RADII = (0.012, 0.03, 0.07, 0.12)
@@ -483,12 +484,12 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_precision_selection_086_patched', False):
         return
     install_pages()
-    previous_command, previous_select = Runtime.command, Runtime.select
+    previous_select = Runtime.select
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_PICK_MENU':
             _target(context)
             if input_ownership_v080.is_editing(self):
@@ -536,11 +537,11 @@ def patch_runtime(Runtime):
                 _clear(self)
                 self.status = 'PRECISION / RAY CLEARED'
                 return
-        return previous_command(self, context, action)
+        return commands.PASS
 
     def select(self, context, origin, direction, additive=False):
         return _select(self, context, origin, direction, additive, previous_select)
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.select = select
     Runtime._xr_precision_selection_086_patched = True

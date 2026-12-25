@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shared selection helpers for Blender XR mesh tools."""
-from . import picking
 import bpy
 import bmesh
+from . import picking
 
 SELECT_MODES = ('VERT', 'EDGE', 'FACE')
 _SELECTION_FLAGS = {mode: tuple(mode == candidate for candidate in SELECT_MODES)

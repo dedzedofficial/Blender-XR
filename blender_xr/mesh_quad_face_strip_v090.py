@@ -13,6 +13,7 @@ import bpy
 from . import (input_ownership_v080, menus, mesh, mesh_select_similar_v090,
                mesh_selection_tools_v086, runtime, selection,
                selection_quicksets_v090, v065)
+from . import commands
 
 _PAGE = 'XR_QUAD_FACE_STRIP_090'
 _ENTRY = 'XR_QUAD_FACE_STRIP_MENU'
@@ -219,7 +220,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_quad_face_strip_090_patched', False):
         return
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -260,9 +260,9 @@ def patch_runtime(Runtime):
                     count, 'XR UNDO READY' if changed else 'UNCHANGED')
                 return
             raise ValueError('Inspect or select a native quad face strip')
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_quad_face_strip_090_patched = True
 
 

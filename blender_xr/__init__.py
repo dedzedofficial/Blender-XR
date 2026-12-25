@@ -43,9 +43,9 @@ from . import (
 for _module in (v05, v056, v060, v071):
     _module.patch(runtime.Runtime)
 
-# Each tool extends the wrist menu and wraps Runtime.command. Order matters:
-# later tools see an action first and may add buttons to earlier tools' pages.
-# input_ownership_v080 stays last so it guards every other handler.
+# Each tool extends the wrist menu and registers a handler in commands.py.
+# Order matters: later tools see an action first and may add buttons to earlier
+# tools' pages. input_ownership_v080 stays last so it guards every handler.
 TOOLS = (
     armature_v076, rigging_v076, weight_mirror_v086, weight_balance_v086,
     interaction_v076, pose_compare_v090, input_v080, focus_v080, creator_hub_v080,

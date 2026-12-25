@@ -12,6 +12,7 @@ import bpy
 
 from . import (input_ownership_v080, menus, mesh, runtime, transforms,
                shape_keyframes_v090, v065)
+from . import commands
 
 _OBJECT_PAGE = 'XR_ANIM_OBJECT_090'
 _POSE_PAGE = 'XR_ANIM_POSE_090'
@@ -362,7 +363,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -397,9 +397,9 @@ def patch_runtime(Runtime):
                     action.replace('XR_ANIM_KEY_', ''))
                 return
             raise ValueError('Unknown transform animation channel')
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_transform_keyframe_090_patched = True
 
 

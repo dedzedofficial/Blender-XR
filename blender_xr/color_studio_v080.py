@@ -11,6 +11,7 @@ import math
 import bpy
 
 from . import drawing, materials, menus, mesh, v056, v065
+from . import commands
 
 _STUDIO = 'COLOR_STUDIO'
 _HSV = 'COLOR_STUDIO_HSV'
@@ -377,11 +378,11 @@ def patch_runtime(Runtime):
     _patch_history()
     _patch_sliders()
     install_pages()
-    old_command, old_tick = Runtime.command, Runtime.tick
+    old_tick = Runtime.tick
 
     def command(self, context, action):
         if getattr(self, 'menu', None) is None:
-            return old_command(self, context, action)
+            return commands.PASS
         if action == 'COLOR_STUDIO_MENU':
             self.menu.page = _STUDIO
             self.status = 'COLOUR PREVIEW / LOCAL OR SHARED'
@@ -410,7 +411,7 @@ def patch_runtime(Runtime):
                 self.menu.page = _STUDIO
                 return
             else:
-                return old_command(self, context, action)
+                return commands.PASS
             _hex_page(self)
             return
         if action in {'STUDIO_WHEEL', 'STUDIO_RGB'}:
@@ -499,7 +500,7 @@ def patch_runtime(Runtime):
             else:
                 self.status = 'MATERIAL COLOUR UNCHANGED'
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
     def tick(self, context):
         result = old_tick(self, context)
@@ -514,6 +515,6 @@ def patch_runtime(Runtime):
             self.command(context, self.hover)
         return result
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.tick = tick
     Runtime._xr_color_studio_patched = True

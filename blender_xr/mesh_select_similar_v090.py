@@ -13,6 +13,7 @@ from bpy.props import BoolProperty, EnumProperty, FloatProperty
 
 from . import (input_ownership_v080, menus, mesh_selection_tools_v086,
                runtime, selection, selection_quicksets_v090, v065)
+from . import commands
 
 _PAGE = 'XR_SELECT_SIMILAR_090'
 _DIAGNOSTICS = 'XR_SELECT_DIAGNOSTICS_090'
@@ -251,12 +252,11 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_select_similar_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         page = menu.page
         if page == _PARENT and action in {
                 'XR_SEL_SIMILAR_MENU', 'XR_SEL_DIAGNOSTICS_MENU'}:
@@ -295,9 +295,9 @@ def patch_runtime(Runtime):
             if action in _MATCH:
                 return _apply(self, context, action)
             raise ValueError('Choose Similar geometry or a threshold')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_select_similar_090_patched = True
 
 

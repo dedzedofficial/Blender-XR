@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """v0.5.6 VR edit-mode and color-menu fixes."""
-from . import picking
 import bpy
 import bmesh
 from . import drawing, materials, mesh, statistics, transforms
+from . import picking
 
 
 SLIDER_ACTIONS = ('COLOR_HUE_SLIDER', 'COLOR_SAT_SLIDER', 'COLOR_LIGHT_SLIDER')

@@ -8,6 +8,7 @@ and delegates frame stepping to the existing native XR timeline.
 import bpy
 
 from . import input_ownership_v080, menus, mesh, runtime, timeline_v090, v065
+from . import commands
 
 _PAGE = 'XR_MARKERS_090'
 _TAG = 'XR_TIMELINE_MARKER_090'
@@ -248,7 +249,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -278,9 +278,9 @@ def patch_runtime(Runtime):
                 self.status = 'JUMPED TO MARKER / FRAME {}'.format(frame)
                 return
             raise ValueError('Unknown Timeline Marker action')
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_timeline_markers_090_patched = True
 
 

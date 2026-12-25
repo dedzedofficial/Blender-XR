@@ -10,6 +10,7 @@ import bpy
 
 from . import (input_ownership_v080, menus, mesh, shape_keyframes_v090,
                transform_keyframes_v090, transforms, v065)
+from . import commands
 
 _SELECT_PAGE = 'XR_INTERP_PICK_090'
 _STYLE_PAGE = 'XR_INTERP_STYLE_090'
@@ -212,7 +213,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -274,7 +274,7 @@ def patch_runtime(Runtime):
             self._xr_interp_target = _capture(context, target['source'],
                                               target['channel'])
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_fcurve_interp_090_patched = True

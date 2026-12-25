@@ -10,6 +10,7 @@ import math
 import bpy
 
 from . import (input_ownership_v080, menus, mesh, runtime, transforms, v065)
+from . import commands
 
 _PAGE = 'XR_SHAPE_KEYS_090'
 _ACTIONS = {
@@ -239,7 +240,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    original_command = Runtime.command
 
     def command(self, context, action):
         page = getattr(getattr(self, 'menu', None), 'page', None)
@@ -270,9 +270,9 @@ def patch_runtime(Runtime):
                     'UNDO READY' if changed else 'UNCHANGED')
                 return
             raise ValueError('Unknown Shape Keys menu action')
-        return original_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_shape_keys_090_patched = True
 
 

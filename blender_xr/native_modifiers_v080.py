@@ -8,6 +8,7 @@ entry; no modal previews, evaluated meshes or hidden duplicate modifiers.
 import bpy
 
 from . import menus, mesh, v065, v071, native_curves_v080
+from . import commands
 
 _MIRROR_PAGE = 'XR_MIRROR_EDIT'
 _ARRAY_PAGE = 'XR_ARRAY_EDIT'
@@ -478,7 +479,8 @@ def patch_runtime(Runtime):
         return
     _history_patch()
     install_pages()
-    previous_command, previous_tick, previous_cancel = Runtime.command, Runtime.tick, Runtime.cancel_work
+    previous_tick = Runtime.tick
+    previous_cancel = Runtime.cancel_work
 
     def tick(self, context):
         if getattr(self, '_xr_modifier_preview', None) is not None or getattr(self, '_xr_modifier_release_required', False):
@@ -499,7 +501,7 @@ def patch_runtime(Runtime):
         # lightweight Runtime proxy before its XR hand menu exists.
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         pending = getattr(self, '_xr_modifier_preview', None)
         if action == 'XR_MODIFIER_APPLY' and pending:
             _preview_finish(self, apply=True)
@@ -576,9 +578,9 @@ def patch_runtime(Runtime):
             else:
                 _edit(self, context, kind, action)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
     Runtime.tick = tick
     Runtime.cancel_work = cancel_work
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_modifiers_patched = True

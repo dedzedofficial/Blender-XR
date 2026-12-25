@@ -6,6 +6,7 @@ failed or interrupted session. Geometry, materials and rendering are untouched.
 """
 import bpy
 from . import menus, armature_v076, input_ownership_v080
+from . import commands
 
 
 def _in_view_layer(obj, view_layer):
@@ -227,7 +228,6 @@ def patch_runtime(Runtime):
         return
     install_menu()
     old_init = Runtime.__init__
-    old_command = Runtime.command
     old_cleanup = Runtime.cleanup
     old_object_hit = Runtime.object_hit
 
@@ -277,7 +277,7 @@ def patch_runtime(Runtime):
                 self.status = ('BONE PICK-THROUGH ON' if state.select_through
                                else 'BONE PICK-THROUGH OFF')
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
     def object_hit(self, context, origin, direction):
         state = getattr(self, 'focus_state', None)
@@ -299,7 +299,7 @@ def patch_runtime(Runtime):
             return old_cleanup(self, context)
 
     Runtime.__init__ = init
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.object_hit = object_hit
     Runtime.cleanup = cleanup
     Runtime._v080_scene_focus = True

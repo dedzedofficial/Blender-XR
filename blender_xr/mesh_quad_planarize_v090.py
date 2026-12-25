@@ -16,6 +16,7 @@ from . import (input_ownership_v080, menus, mesh, mesh_axis_snap_v090,
                mesh_quad_inset_v090, mesh_quad_quality_v090,
                mesh_selection_tools_v086, mesh_weld_preview_v090,
                runtime, v065)
+from . import commands
 
 _PAGE = 'XR_QUAD_PLANARIZE_090'
 _CONFIRM_PAGE = 'XR_QUAD_PLANARIZE_CONFIRM_090'
@@ -253,7 +254,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_quad_planarize_090_patched', False):
         return
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -308,9 +308,9 @@ def patch_runtime(Runtime):
             self._xr_precision_last_ray = None
             self.status = 'QUAD PLANARISED / MOVE {:.5g} / XR UNDO READY'.format(moved)
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_quad_planarize_090_patched = True
 
 

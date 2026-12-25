@@ -9,6 +9,7 @@ itself remains undoable within the current XR session.
 import bpy
 
 from . import mesh, menus, scene_hierarchy_v080 as hierarchy, v065
+from . import commands
 
 _PAGE = 'XR_HIER_RENAME_086'
 _CONFIRM = 'XR_HIER_RENAME_CONFIRM_086'
@@ -201,17 +202,16 @@ def patch_runtime(Runtime):
         return
     _patch_history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'HIER_RENAME' and menu.page == hierarchy._ITEM:
             _begin(self, context)
             return
         if menu.page not in {_PAGE, _CONFIRM}:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action in {'HIER_RENAME_CANCEL', 'HIER_BACK', 'BACK'}:
             _cancel(self, context)
             return
@@ -253,5 +253,5 @@ def patch_runtime(Runtime):
             raise ValueError('Finish or cancel the object rename first')
         _keyboard(self)
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_hierarchy_rename_086_patched = True

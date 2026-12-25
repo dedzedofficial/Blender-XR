@@ -11,6 +11,7 @@ import math
 from . import (animation_interpolation_v090, input_ownership_v080,
                menus, shape_keyframes_v090, timeline_v090,
                transform_keyframes_v090, v065)
+from . import commands
 
 _PREVIOUS = 'XR_ANIM_KEY_PREVIOUS'
 _NEXT = 'XR_ANIM_KEY_NEXT'
@@ -123,7 +124,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_animation_key_navigation_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -149,7 +149,7 @@ def patch_runtime(Runtime):
                 name.upper()[:18], frame, total,
                 'XR UNDO READY' if changed else 'UNCHANGED')
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_animation_key_navigation_090_patched = True

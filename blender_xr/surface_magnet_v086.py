@@ -11,6 +11,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from . import input_ownership_v080, input_safety_v086, menus, mesh, transforms, v065
+from . import commands
 
 _PAGE = 'XR_SURFACE_MAGNET_086'
 _ACTIONS = frozenset({'XR_SURFACE_PLACE', 'XR_SURFACE_ALIGN'})
@@ -254,7 +255,6 @@ def patch_runtime(Runtime):
     _history()
     install_pages()
     previous_tick = Runtime.tick
-    previous_command = Runtime.command
     previous_cancel = Runtime.cancel_work
 
     def cancel_work(self):
@@ -269,7 +269,7 @@ def patch_runtime(Runtime):
 
     def command(self, context, action):
         if getattr(self, 'menu', None) is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_SURFACE_MENU':
             _object(context)
             if input_ownership_v080.owner(self) not in {'IDLE', 'RADIAL'}:
@@ -290,9 +290,9 @@ def patch_runtime(Runtime):
                 self.status = 'SURFACE OFFSET / {:.3f} M'.format(self._xr_surface_offset)
                 return
             raise ValueError('Surface Magnet menu action unavailable')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime.tick = tick
     Runtime.cancel_work = cancel_work
     Runtime._xr_surface_magnet_086_patched = True

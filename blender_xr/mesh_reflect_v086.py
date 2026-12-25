@@ -9,6 +9,7 @@ import math
 
 from mathutils import Vector
 from . import input_ownership_v080, menus, mesh, selection, v065
+from . import commands
 
 _PAGE = 'XR_MESH_MIRROR_086'
 _ACTIONS = {
@@ -135,12 +136,11 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_mesh_reflect_086_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_REFLECT_MENU':
             _eligible(context)
             if input_ownership_v080.is_editing(self):
@@ -170,7 +170,7 @@ def patch_runtime(Runtime):
             if action in _ACTIONS:
                 return _apply(self, context, action)
             raise ValueError('Finish or exit Reflect Selected first')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_mesh_reflect_086_patched = True

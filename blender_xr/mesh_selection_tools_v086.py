@@ -9,10 +9,11 @@ duplicates, modifiers, custom layers or proprietary object properties.
 import hashlib
 import struct
 
-from . import picking
 import bmesh
 
 from . import input_ownership_v080, menus, mesh, selection, v065
+from . import commands
+from . import picking
 
 _PAGE = 'XR_SELECTION_TOOLS_086'
 _FLOWS_PAGE = 'XR_EDGE_FLOWS_086'
@@ -357,12 +358,11 @@ def patch_runtime(Runtime):
         return
     _patch_history()
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
         if menu is None:
-            return previous_command(self, context, action)
+            return commands.PASS
         if action == 'XR_SEL_MENU':
             _editable(context)
             if input_ownership_v080.is_editing(self):
@@ -393,7 +393,7 @@ def patch_runtime(Runtime):
                     'XR_SEL_SHARP_CHAIN'}:
                 return _apply(self, context, action)
             raise ValueError('Finish or exit Edge Flow tools first')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_select_tools_086_patched = True

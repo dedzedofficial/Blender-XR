@@ -7,12 +7,13 @@ controller transform. This is deliberately separate from topology tools.
 """
 import math
 
-from . import picking
 import bpy
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
 
 from . import armature_v076, mesh, selection, transforms
+from . import commands
+from . import picking
 
 TRANSFORMS = {'MOVE', 'SCALE', 'ROTATE', 'MOVE_FACE', 'SCALE_FACE',
               'ROTATE_EDIT', 'BONE_MOVE', 'BONE_MOVE_HEAD',
@@ -832,7 +833,6 @@ def patch_runtime(Runtime):
     patch_history()
     old_tick = Runtime.tick
     old_select = Runtime.select
-    old_command = Runtime.command
     old_cancel = Runtime.cancel_work
 
     def command(self, context, action):
@@ -848,14 +848,14 @@ def patch_runtime(Runtime):
             self.status = 'SELECT MESH / ARMATURE / BONE'
             return
         if action == 'RIG_POSE':
-            result = old_command(self, context, action)
+            result = below(self, context, action)
             active = context.view_layer.objects.active
             if active and active.type == 'ARMATURE' and active.mode == 'POSE':
                 self.menu.page = 'POSE_EDIT'
                 self.tool = 'SELECT'
             return result
         if action == 'BACK' and self.menu.page == 'POSE_EDIT':
-            return old_command(self, context, 'RIG_EXIT_POSE')
+            return below(self, context, 'RIG_EXIT_POSE')
         if action in {'BONE_POSE_RESET_SELECTED', 'BONE_POSE_RESET_ALL'}:
             count_all = action.endswith('ALL')
             changed = reset_pose_with_history(self, context, all_bones=count_all)
@@ -891,7 +891,7 @@ def patch_runtime(Runtime):
             self.tool = action
             self.status = action.replace('_', ' ')
             return
-        return old_command(self, context, action)
+        return commands.PASS
 
     def _tracked_pose(self, context, source):
         """Read the current validated frame, never a second OpenXR pose.
@@ -1142,7 +1142,7 @@ def patch_runtime(Runtime):
                         return
         return old_tick(self, context)
 
-    Runtime.command = command
+    below = commands.layer(Runtime, command)
     Runtime.select = select
     Runtime.tick = tick
     Runtime.cancel_work = cancel_work

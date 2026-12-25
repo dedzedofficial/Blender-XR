@@ -8,12 +8,13 @@ new mesh datablock. Undo/Redo refuses stale topology, selection and flags.
 import hashlib
 import struct
 
-from . import picking
 import bpy
 import bmesh
 
 from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
                runtime, selection, v065)
+from . import commands
+from . import picking
 
 _PAGE = 'XR_EDGE_MARKS_090'
 _ENTRY = 'XR_EDGE_MARK_MENU'
@@ -221,7 +222,6 @@ def patch_runtime(Runtime):
         return
     _history()
     install_pages()
-    old_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -249,9 +249,9 @@ def patch_runtime(Runtime):
                     count, 'XR UNDO READY' if changed else 'UNCHANGED')
                 return
             raise ValueError('Choose Mark/Clear Seam or Sharp')
-        return old_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_edge_flags_090_patched = True
 
 

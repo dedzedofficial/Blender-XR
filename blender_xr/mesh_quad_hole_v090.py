@@ -12,6 +12,7 @@ import bpy
 from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
                mesh_topology_audit_v090, mesh_weld_preview_v090, runtime,
                selection, v065)
+from . import commands
 
 _PAGE = 'XR_QUAD_HOLE_090'
 _CONFIRM_PAGE = 'XR_QUAD_HOLE_CONFIRM_090'
@@ -283,7 +284,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_native_quad_hole_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -333,9 +333,9 @@ def patch_runtime(Runtime):
             self._xr_precision_last_ray = None
             self.status = 'NATIVE QUAD FILLED / {} FACES / XR UNDO READY'.format(count)
             return
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_native_quad_hole_090_patched = True
 
 

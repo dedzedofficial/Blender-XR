@@ -7,10 +7,10 @@ native unwrap operators are preferred where they are context-safe; deterministic
 fallbacks keep the workflow usable in restricted/background contexts.
 """
 import math
-from . import picking
 import bpy
 import bmesh
 from mathutils import Vector
+from . import picking
 
 
 def editable(obj, require_edit=True):

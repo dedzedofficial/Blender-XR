@@ -12,6 +12,7 @@ import bpy
 
 from . import (input_ownership_v080, menus, mesh_selection_tools_v086,
                runtime, selection, selection_quicksets_v090, v065)
+from . import commands
 
 _PAGE = 'XR_UV_ISLAND_INSPECT_090'
 _ENTRY = 'XR_UV_ISLAND_MENU'
@@ -239,7 +240,6 @@ def patch_runtime(Runtime):
     if getattr(Runtime, '_xr_uv_island_inspection_090_patched', False):
         return
     install_pages()
-    previous_command = Runtime.command
 
     def command(self, context, action):
         menu = getattr(self, 'menu', None)
@@ -262,9 +262,9 @@ def patch_runtime(Runtime):
             if action in {_SELECT_ACTIVE, _SELECT_LARGEST, _SELECT_SMALLEST}:
                 return _select(self, context, action)
             raise ValueError('Choose UV Report or an existing UV Island')
-        return previous_command(self, context, action)
+        return commands.PASS
 
-    Runtime.command = command
+    commands.layer(Runtime, command)
     Runtime._xr_uv_island_inspection_090_patched = True
 
 
