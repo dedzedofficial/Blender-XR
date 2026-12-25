@@ -6,6 +6,8 @@ creator diagnostics. It is intentionally pure: existing mode handlers still
 own their state transitions until the staged dispatcher migration is tested.
 """
 
+import traceback
+
 from . import input_interlock_v090, menus
 
 
@@ -182,6 +184,16 @@ def dispatch_command(session, context, action, legacy_handler):
     session._xr_command_depth = 1
     try:
         return legacy_handler(session, context, action)
+    except ValueError:
+        raise
+    except Exception as exc:
+        if getattr(exc, 'ends_xr_session', False):
+            raise
+        # The modal loop ends the headset session on anything but ValueError.
+        # A refused Blender operator or one broken tool must not do that.
+        traceback.print_exc()
+        reason = str(exc).strip().split('\n')[0].removeprefix('Error: ')
+        raise ValueError(reason or type(exc).__name__) from exc
     finally:
         session._xr_command_depth = 0
 

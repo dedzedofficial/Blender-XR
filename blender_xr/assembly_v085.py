@@ -8,7 +8,7 @@ guarded XR-local undo entry and preserves the original world transforms.
 import bpy
 from mathutils import Matrix, Vector
 
-from . import mesh, menus, scene_hierarchy_v080, v065
+from . import menus, mesh, scene_hierarchy_v080, transforms, v065
 
 _PAGE = 'XR_ASSEMBLY_085'
 
@@ -24,7 +24,7 @@ def _object(context, obj):
         raise ValueError('Unlock and show the object before editing')
     if obj.constraints or obj.parent_type != 'OBJECT':
         raise ValueError('Constrained or bone/vertex parenting needs Blender object properties')
-    if obj.animation_data and (obj.animation_data.action or obj.animation_data.drivers):
+    if transforms.is_animated(obj):
         raise ValueError('Animated parenting needs the native Blender editor')
     return obj
 

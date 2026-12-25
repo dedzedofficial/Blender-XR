@@ -10,7 +10,7 @@ import math
 
 import bpy
 
-from . import (input_ownership_v080, menus, mesh_select_similar_v090,
+from . import (input_ownership_v080, menus, mesh, mesh_select_similar_v090,
                mesh_selection_tools_v086, runtime, selection,
                selection_quicksets_v090, v065)
 
@@ -51,8 +51,8 @@ def _source(context):
         raise ValueError('Selected quad strip starts across a marked seam or sharp edge')
     if first.material_index != second.material_index or first.smooth != second.smooth:
         raise ValueError('Select two quads with matching materials and shading')
-    uv_layers = tuple(bm.loops.layers.uv.get(layer.name)
-                      for layer in obj.data.uv_layers)
+    uv_layers = tuple(bm.loops.layers.uv.get(name)
+                      for name in mesh.uv_layer_names(obj))
     if any(layer is None for layer in uv_layers):
         raise ValueError('One of the native mesh UV maps is inaccessible')
     if not _same_uvs(first, second, edge, uv_layers):

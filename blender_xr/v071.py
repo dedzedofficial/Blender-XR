@@ -365,8 +365,7 @@ def _history_patch():
             if obj is not None:
                 raise ValueError('Duplicate object name is occupied')
             template = entry[3]
-            collections = [c for c in entry[4] if c and
-                           bpy.data.collections.get(c.name) == c]
+            collections = mesh.live_collections(entry[4])
             if not collections:
                 raise ValueError('Original collection was removed')
             obj = template.copy()

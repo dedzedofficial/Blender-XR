@@ -10,7 +10,7 @@ import math
 
 import bpy
 
-from . import (input_ownership_v080, menus, mesh, runtime,
+from . import (input_ownership_v080, menus, mesh, runtime, transforms,
                shape_keyframes_v090, v065)
 
 _OBJECT_PAGE = 'XR_ANIM_OBJECT_090'
@@ -53,9 +53,11 @@ def _owner(context, pose):
         if obj.type != 'ARMATURE' or obj.data.pose_position != 'POSE':
             raise ValueError('Enter native Armature Posed View first')
         selected = obj.data.bones.active
-        if selected is None or not selected.select or selected.hide:
+        if selected is None or selected.hide:
             raise ValueError('Select the pose bone to keyframe first')
         bone = obj.pose.bones.get(selected.name)
+        if bone is not None and not transforms.bone_selected(bone):
+            raise ValueError('Select the pose bone to keyframe first')
         if (bone is None or bone.bone.hide or bone.bone.hide_select or
                 bone.constraints):
             raise ValueError('Use a visible, unlocked, unconstrained pose bone')
@@ -89,7 +91,7 @@ def _target(context, pose, data_path, index):
             raise ValueError('Transform channel is driven, not directly keyable')
         action = animation.action
         if action is not None and (action.library or action.override_library
-                                   or action.users > 1):
+                                   or transforms.action_is_shared(obj)):
             raise ValueError('Use a local single-user Action before XR keyframing')
     return obj, item, path, frame, value
 

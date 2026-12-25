@@ -59,6 +59,47 @@ def select_bone(pose_bone, state):
     owner.select = state
 
 
+def is_animated(datablock):
+    """True when keyframes or drivers would override a manual transform.
+
+    Undoing an XR keyframe leaves an empty native F-Curve behind; that must
+    not lock the object out of every exact-movement tool.
+    """
+    animation = datablock.animation_data
+    if animation is None:
+        return False
+    if animation.drivers or any(track.strips for track in animation.nla_tracks):
+        return True
+    action = animation.action
+    if action is None:
+        return False
+    if getattr(action, 'is_action_layered', False):
+        slot = getattr(animation, 'action_slot', None)
+        bags = [bag for layer in action.layers for strip in layer.strips
+                for bag in getattr(strip, 'channelbags', ())
+                if slot is None or bag.slot_handle == slot.handle]
+        curves = [curve for bag in bags for curve in bag.fcurves]
+    else:
+        curves = action.fcurves
+    return any(curve.keyframe_points or curve.modifiers for curve in curves)
+
+
+def action_is_shared(datablock):
+    """True if editing the assigned Action would also animate something else.
+
+    Since Blender 4.4 an object and its shape keys normally share one layered
+    Action through separate slots, so Action.users alone is not a conflict.
+    """
+    animation = datablock.animation_data
+    action = animation.action if animation else None
+    if action is None or action.users <= 1:
+        return False
+    slot = getattr(animation, 'action_slot', None)
+    if slot is None or not hasattr(slot, 'users'):
+        return True
+    return len(slot.users()) > 1
+
+
 def set_pose_matrices(obj, targets):
     """Give several pose bones exact armature-space matrices in one step.
 

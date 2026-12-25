@@ -98,8 +98,8 @@ def _rings(edges):
 
 def _source_signature(obj, bm, picked):
     """Capture boundary edge flags, adjacent faces and their UV corner data."""
-    uv_layers = tuple((layer.name, bm.loops.layers.uv.get(layer.name))
-                      for layer in obj.data.uv_layers)
+    uv_layers = tuple((name, bm.loops.layers.uv.get(name))
+                      for name in mesh.uv_layer_names(obj))
     if any(layer is None for _name, layer in uv_layers):
         raise ValueError('Native UV map is unavailable in the Edit BMesh')
     signature = []

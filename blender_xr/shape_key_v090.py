@@ -9,7 +9,7 @@ import math
 
 import bpy
 
-from . import input_ownership_v080, menus, mesh, runtime, v065
+from . import (input_ownership_v080, menus, mesh, runtime, transforms, v065)
 
 _PAGE = 'XR_SHAPE_KEYS_090'
 _ACTIONS = {
@@ -49,8 +49,7 @@ def _target(context):
         raise ValueError('Shape key no longer matches the mesh vertex count')
     # Keyframes and drivers have their own authoring/Undo lifecycle. Do not
     # fight the animation system by writing an animated evaluation result.
-    animation = data.animation_data
-    if animation is not None and (animation.action or len(animation.drivers)):
+    if transforms.is_animated(data):
         raise ValueError('Animated shape keys must be edited in Blender animation tools')
     return obj, data, idx, key
 

@@ -11,7 +11,7 @@ import math
 import bmesh
 from mathutils import Vector
 
-from . import input_ownership_v080, mesh, menus, v065, v071
+from . import input_ownership_v080, menus, mesh, transforms, v065, v071
 
 _PAGE = 'XR_AXIS_NUDGE_086'
 _PRESETS = {
@@ -39,7 +39,7 @@ def _eligible(context):
         v071.editable_object(obj)
         if obj.parent or obj.constraints:
             raise ValueError('Object nudge requires an unparented, unconstrained mesh')
-        if obj.animation_data and (obj.animation_data.action or obj.animation_data.drivers):
+        if transforms.is_animated(obj):
             raise ValueError('Animated object transforms require the native Blender editor')
         return obj, 'OBJECT'
     raise ValueError('Use Object Mode or Mesh Edit Mode for precise movement')

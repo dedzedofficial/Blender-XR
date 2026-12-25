@@ -300,16 +300,18 @@ def _patch_delete_history():
         if not source or source[-1][0]!='DELETE_OBJECT':
             return old_step(self,backwards)
         entry=source[-1]; name,data_name,template,collections=entry[1],entry[2],entry[3],entry[4]
+        children=entry[5] if len(entry)>5 else ()
         obj=bpy.data.objects.get(name)
         if backwards:
             if obj is not None: raise ValueError('Object name is already in use; restart VR')
             if bpy.context.mode!='OBJECT': raise ValueError('Switch to Object Mode before restoring an object')
-            valid=[c for c in collections if c and c.name in bpy.data.collections]
+            valid=mesh.live_collections(collections)
             if not valid: raise ValueError('The original collection was removed')
             restored=template.copy(); restored.data=template.data.copy(); restored.name=name; restored.data.name=data_name
             for collection in valid: collection.objects.link(restored)
             for selected in bpy.context.selected_objects: selected.select_set(False)
             restored.select_set(True); bpy.context.view_layer.objects.active=restored
+            _reparent(restored,children)
         else:
             if obj is None: raise ValueError('The restored object was removed outside Mesh XR')
             if obj.mode!='OBJECT': raise ValueError('Switch to Object Mode before deleting the object again')
@@ -321,6 +323,15 @@ def _patch_delete_history():
     mesh.History._v065_delete_history=True
 
 
+def _reparent(restored,children):
+    """Undo of a delete must not leave the object's children orphaned."""
+    for name,kind,bone,inverse in children:
+        child=bpy.data.objects.get(name)
+        if child is None or child.library or child.parent is not None: continue
+        child.parent=restored; child.parent_type=kind; child.parent_bone=bone
+        child.matrix_parent_inverse=inverse
+
+
 def delete_object_entry(obj):
     if not obj or obj.type!='MESH': raise ValueError('Select a mesh object first')
     if obj.mode!='OBJECT': raise ValueError('Switch to Object Mode before deleting an object')
@@ -329,9 +340,11 @@ def delete_object_entry(obj):
     template=obj.copy(); template.data=obj.data.copy()
     name,data_name=obj.name,obj.data.name
     data=obj.data
+    children=tuple((child.name,child.parent_type,child.parent_bone,
+                    child.matrix_parent_inverse.copy()) for child in obj.children)
     bpy.data.objects.remove(obj,do_unlink=True)
     if data.users==0: bpy.data.meshes.remove(data)
-    return ('DELETE_OBJECT',name,data_name,template,collections)
+    return ('DELETE_OBJECT',name,data_name,template,collections,children)
 
 
 def _patch_world_draw():

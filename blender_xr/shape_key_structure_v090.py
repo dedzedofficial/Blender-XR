@@ -13,8 +13,8 @@ import traceback
 
 import bpy
 
-from . import (input_ownership_v080, menus, mesh, shape_key_v090,
-               shape_key_rename_v090, runtime, v065)
+from . import (input_ownership_v080, menus, mesh, runtime, shape_key_rename_v090,
+               shape_key_v090, transforms, v065)
 
 _PAGE = 'XR_SHAPE_MANAGE_090'
 _CONFIRM = 'XR_SHAPE_CREATE_CONFIRM_090'
@@ -27,7 +27,7 @@ _ACTIONS = {
 _MAX_VERTICES = 120000
 
 
-def _editable_mesh(context):
+def _editable_mesh(context, allow_animated=False):
     obj = context.view_layer.objects.active
     if (obj is None or obj.type != 'MESH' or obj.mode != 'OBJECT' or
             context.mode != 'OBJECT' or
@@ -43,8 +43,7 @@ def _editable_mesh(context):
     if keys is not None:
         if not keys.use_relative:
             raise ValueError('Only native relative shape keys are supported in XR')
-        animation = keys.animation_data
-        if animation is not None and (animation.action or animation.drivers):
+        if not allow_animated and transforms.is_animated(keys):
             raise ValueError('Animated/driven shape keys require desktop Blender editing')
     return obj, keys
 
@@ -448,14 +447,18 @@ def patch_runtime(Runtime):
         if action == 'XR_SHAPE_MENU':
             # The older Shape Value menu required an existing non-Basis key;
             # entering Manage must also work on a mesh with *no* Basis.
-            _editable_mesh(context)
+            # Keyframes and interpolation are edited below these pages, so an
+            # animated key must not lock its own menu.
+            _editable_mesh(context, allow_animated=True)
             if input_ownership_v080.is_editing(self):
                 raise ValueError('Release XR gestures before opening Shape Keys')
             menu.page = shape_key_v090._PAGE
             self.status = 'SHAPE KEYS / MANAGE OR EDIT NATIVE KEYS'
             return
         if action == 'XR_SHAPE_MANAGE_MENU' and menu.page == shape_key_v090._PAGE:
-            _editable_mesh(context)
+            # Keyframes and interpolation are edited below these pages, so an
+            # animated key must not lock its own menu.
+            _editable_mesh(context, allow_animated=True)
             menu.page = _PAGE
             self.status = 'SHAPE MANAGE / BASIS, ADD, DUPLICATE OR RENAME'
             return

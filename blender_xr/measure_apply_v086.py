@@ -39,8 +39,7 @@ def _editable(obj):
             (obj.data is not None and
              (obj.data.library or obj.data.override_library))):
         raise ValueError('Use an unlocked local, unparented object with no constraints')
-    if (obj.animation_data and
-            (obj.animation_data.action or obj.animation_data.drivers)):
+    if transforms.is_animated(obj):
         raise ValueError('Animated object transforms must use Blender animation tools')
     if abs(obj.matrix_world.determinant()) < 1e-10:
         raise ValueError('Object has zero scale')

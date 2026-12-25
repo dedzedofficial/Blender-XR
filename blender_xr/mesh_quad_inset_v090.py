@@ -75,15 +75,15 @@ def _measure(face):
 
 def _uv_stamp(obj, bm, face):
     stamps = []
-    for layer in obj.data.uv_layers:
-        bm_layer = bm.loops.layers.uv.get(layer.name)
+    for layer_name in mesh.uv_layer_names(obj):
+        bm_layer = bm.loops.layers.uv.get(layer_name)
         if bm_layer is None:
             raise ValueError('Native Blender UV map is inaccessible')
         coords = tuple(tuple(float(v) for v in loop[bm_layer].uv)
                        for loop in face.loops)
         if any(not all(math.isfinite(v) for v in pair) for pair in coords):
             raise ValueError('Selected native UV coordinates are invalid')
-        stamps.append((layer.name, coords))
+        stamps.append((layer_name, coords))
     return tuple(stamps)
 
 
@@ -128,8 +128,8 @@ def _mutate(context, proposal):
     original_vertices = set(face.verts)
     original_edges = set(face.edges)
     original_normal = face.normal.copy()
-    uv_layers = tuple(bm.loops.layers.uv.get(layer.name)
-                      for layer in obj.data.uv_layers)
+    uv_layers = tuple(bm.loops.layers.uv.get(name)
+                      for name in mesh.uv_layer_names(obj))
     if any(layer is None for layer in uv_layers):
         raise ValueError('Native UV layer became unavailable before inset')
     result = bmesh.ops.inset_individual(

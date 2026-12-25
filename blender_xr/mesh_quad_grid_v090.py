@@ -77,21 +77,22 @@ def _verify(context, proposal):
 
 def _mutate(context, proposal):
     obj, bm, face, edges = _verify(context, proposal)
-    original_corners = set(face.verts)
+    corner_points = [vertex.co.copy() for vertex in face.verts]
     source_area = float(face.calc_area())
-    old_verts = set(bm.verts)
     # Blender's native grid fill splits every boundary edge exactly once,
     # inserts one centre vertex and four quad faces; no arbitrary smoothing.
-    bmesh.ops.subdivide_edges(
+    result = bmesh.ops.subdivide_edges(
         bm, edges=list(edges), cuts=1, smooth=0.0, fractal=0.0,
         quad_corner_type='STRAIGHT_CUT',
         use_grid_fill=True, use_only_quads=True)
-    new_verts = set(bm.verts).difference(old_verts)
+    # The operator invalidates existing element handles, so read the new
+    # vertices from its result and match the old corners by position.
+    new_verts = {item for item in result['geom_inner']
+                 if isinstance(item, bmesh.types.BMVert)}
     if (len(bm.faces) != proposal['faces'] + 3 or
             len(bm.verts) != proposal['verts'] + 5 or
             len(bm.edges) != proposal['edges'] + 8 or
-            len(new_verts) != 5 or
-            not all(vertex.is_valid for vertex in original_corners)):
+            len(new_verts) != 5):
         raise ValueError('Blender did not create the expected 2x2 quad grid')
     patch = tuple(face for face in bm.faces
                   if face.is_valid and any(vert in new_verts for vert in face.verts))
@@ -101,7 +102,8 @@ def _mutate(context, proposal):
     for quad in patch:
         area = float(quad.calc_area())
         if (len(quad.verts) != 4 or
-                len(set(quad.verts).intersection(original_corners)) != 1 or
+                sum(min((vertex.co - point).length for point in corner_points) <= 1e-6
+                    for vertex in quad.verts if vertex not in new_verts) != 1 or
                 not math.isfinite(area) or area <= 1e-12):
             raise ValueError('Native grid contains a triangle, degenerate or overlapping quad')
         quad.material_index = proposal['material']
@@ -109,8 +111,8 @@ def _mutate(context, proposal):
         areas.append(area)
     if abs(sum(areas) - source_area) > max(1e-8, source_area * 0.01):
         raise ValueError('Native quad grid changed the source surface area')
-    for layer in obj.data.uv_layers:
-        uv = bm.loops.layers.uv.get(layer.name)
+    for layer_name in mesh.uv_layer_names(obj):
+        uv = bm.loops.layers.uv.get(layer_name)
         if uv is None:
             raise ValueError('Blender did not preserve the native UV layer')
         for quad in patch:

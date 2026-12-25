@@ -8,8 +8,8 @@ relative shape-key value curves on both legacy and slotted Blender Actions.
 """
 import bpy
 
-from . import (input_ownership_v080, menus, mesh,
-               shape_keyframes_v090, transform_keyframes_v090, v065)
+from . import (input_ownership_v080, menus, mesh, shape_keyframes_v090,
+               transform_keyframes_v090, transforms, v065)
 
 _SELECT_PAGE = 'XR_INTERP_PICK_090'
 _STYLE_PAGE = 'XR_INTERP_STYLE_090'
@@ -52,7 +52,7 @@ def _resolve(context, source, channel):
     point = shape_keyframes_v090._point(fc, frame) if fc is not None else None
     if action is None or fc is None or point is None:
         raise ValueError('No native keyframe exists at the current frame')
-    if action.library or action.override_library or action.users > 1:
+    if action.library or action.override_library or transforms.action_is_shared(owner):
         raise ValueError('Native FCurve requires a local single-user Action')
     return (obj, owner, block, identity, action, fc, point,
             data_path, axis, frame)

@@ -98,8 +98,8 @@ def _quad_geometry(first, second, cycle):
 
 
 def _uv_compatible(obj, bm, first, second, shared):
-    for uv_layer in obj.data.uv_layers:
-        layer = bm.loops.layers.uv.get(uv_layer.name)
+    for uv_name in mesh.uv_layer_names(obj):
+        layer = bm.loops.layers.uv.get(uv_name)
         if layer is None:
             raise ValueError('UV map is not accessible from the Edit BMesh')
         corners = []
@@ -153,10 +153,10 @@ def plan(context):
     # Capture all existing UV maps on both proposed triangles, including
     # unselected/nonactive maps. A late UV edit invalidates the preview.
     uv_stamp = tuple(
-        (layer.name, tuple(tuple(float(v) for v in loop[
-            bm.loops.layers.uv.get(layer.name)].uv) for face in selected
+        (uv_name, tuple(tuple(float(v) for v in loop[
+            bm.loops.layers.uv.get(uv_name)].uv) for face in selected
             for loop in face.loops))
-        for layer in obj.data.uv_layers
+        for uv_name in mesh.uv_layer_names(obj)
     )
     signature = (
         mesh_selection_tools_v086._topology(bm),

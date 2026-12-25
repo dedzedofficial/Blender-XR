@@ -10,8 +10,8 @@ import math
 
 import bpy
 
-from . import (input_ownership_v080, menus, mesh, runtime, shape_key_v090,
-               shape_key_structure_v090, v065)
+from . import (input_ownership_v080, menus, mesh, runtime, shape_key_structure_v090,
+               shape_key_v090, transforms, v065)
 
 _PAGE = 'XR_SHAPE_KEYFRAMES_090'
 _PARENT = shape_key_structure_v090._PAGE
@@ -50,7 +50,7 @@ def _target(context):
                for driver in action_data.drivers):
             raise ValueError('This shape key is driven; edit its driver in Blender')
         action = action_data.action
-        if action and (action.library or action.override_library or action.users > 1):
+        if action and (action.library or action.override_library or transforms.action_is_shared(keys)):
             raise ValueError('Use a local single-user native animation Action')
     return obj, keys, block, int(round(frame))
 

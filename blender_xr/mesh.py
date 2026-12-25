@@ -22,7 +22,42 @@ def editable(obj):
     check_editable(obj)
     if obj.mode != 'EDIT':
         raise ValueError('Enter edit mode first')
-    return bmesh.from_edit_mesh(obj.data)
+    return edit_bmesh(obj)
+
+
+_LIVE_BMESH = None
+
+
+def edit_bmesh(obj):
+    """Return the edit BMesh and keep its Python handle alive.
+
+    Blender invalidates every BMVert/BMEdge/BMFace once the last reference to
+    their BMesh is dropped, so a helper returning elements from a local 'bm'
+    hands back dead objects. Blender still invalidates this handle itself
+    when Edit Mode ends.
+    """
+    global _LIVE_BMESH
+    _LIVE_BMESH = bmesh.from_edit_mesh(obj.data)
+    return _LIVE_BMESH
+
+
+def uv_layer_names(obj):
+    """Copy the UV map names before touching any BMesh element.
+
+    Creating a BMLoop wrapper can reallocate the edit mesh's layer array, so
+    iterating obj.data.uv_layers around BMesh access reads freed memory.
+    """
+    return tuple(layer.name for layer in obj.data.uv_layers)
+
+
+def live_collections(collections):
+    """Filter saved collections, including a scene's root collection.
+
+    The root 'Scene Collection' is not listed in bpy.data.collections, which
+    made Undo refuse objects that lived directly in the scene.
+    """
+    known = [*bpy.data.collections, *(scene.collection for scene in bpy.data.scenes)]
+    return [item for item in collections if item is not None and item in known]
 
 
 def update(obj):
@@ -377,6 +412,7 @@ def apply_tool(obj, tool, amount, segments=2, axis=None, mode=None):
 
 class MeshRollbackFailure(RuntimeError):
     """A failed native mesh restore requires reviewing the scene and restarting XR."""
+    ends_xr_session = True
 
 
 def _dispose_temporary_meshes(*data_blocks):
@@ -691,10 +727,7 @@ class History:
                     raise ValueError('A name used by the created object is occupied; restart VR')
                 if bpy.context.mode != 'OBJECT':
                     raise ValueError('Switch to object mode before restoring a primitive')
-                try:
-                    collections = [c for c in entry[4] if not c.library and c.name]
-                except ReferenceError:
-                    raise ValueError('The original collection was removed; restart VR') from None
+                collections = [c for c in live_collections(entry[4]) if not c.library]
                 if not collections:
                     raise ValueError('The original collection was removed; restart VR')
                 obj = bpy.data.objects.new(entry[1], entry[3].copy())
