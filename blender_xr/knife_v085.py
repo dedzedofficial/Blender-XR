@@ -134,7 +134,10 @@ def draw_preview(session, shader, draw_batch):
 
 
 def install_pages():
-    menus.add_entry('GEOMETRY_ADVANCED', '', _ACTION)
+    # First on the page so it is not pushed onto a second wrist-menu chunk.
+    page = 'GEOMETRY_ADVANCED'
+    if all(action != _ACTION for _label, action in menus.PAGES[page]):
+        menus.PAGES[page] = (('', _ACTION),) + tuple(menus.PAGES[page])
 
 
 def patch_runtime(Runtime):

@@ -22,7 +22,7 @@ def guide_pages(menu_style):
         menu,
         ('UNDO', 'UNDO, REDO AND SAVE', 'ARE IN THE MENU'),
         ('MOVE AROUND', 'LEFT STICK MOVES', 'RIGHT STICK TURNS',
-         'GUIDE IS UNDER TRAVEL'),
+         'GUIDE: CREATOR / TRAVEL'),
     )
 
 

@@ -1,6 +1,55 @@
 # Mesh XR changelog
 
-## v0.9.0 development — all open pull requests integrated (unreleased)
+## v0.8.5 — 25 December 2026
+
+Changes since 0.7.6, the previous version on Blender Extensions.
+
+**Please note:** this release has passed automated tests in Blender 4.2, 4.5, 5.0, 5.2 and 5.3 on Linux, using a simulated headset. It has **not** yet been tested on a physical headset, on SteamVR hand tracking, or with Windows or macOS graphics. Save your work and report problems on GitHub.
+
+### New in this release
+
+**Controls and comfort**
+- Radial menu on your other hand: hold its Trigger, tilt that thumbstick, release to choose. The classic menu is still available.
+- Animated hands, with real finger joints from the optional SteamVR bridge when it supplies them.
+- First-run guide inside the headset (again under Creator, then Travel).
+- Haptic ticks when you point at a button or mesh element. Haptics are now on by default.
+- Precision Grab, hand position calibration and controller diagnostics.
+
+**Modelling**
+- Knife (Edit, More, Geometry): place points and cut straight lines across visible faces. Cuts run edge to edge.
+- Loop and ring selection, select similar, quick selection sets, seam and crease marking.
+- Quad tools: pair triangles, fill holes, bridge, inset, grid, planarise, relax, face strips and quality checks.
+- Snapping, axis snap, exact numeric movement, mirroring, even spacing, straighten, surface placement, weld preview, symmetry and topology checks.
+- Booleans, Join and Separate, Mirror, Array and Curve modifiers.
+- Editable curves, including drawing them with the controller.
+
+**UV, colour and materials**
+- UV island selection, matching, alignment, tile movement, texel snapping and density, winding and seam checks.
+- Texture painting on overlay layers.
+- Colour wheel, RGB sliders, HEX keypad and saved swatches.
+
+**Animation and rigging**
+- Timeline, markers, playback range, transform keyframes and interpolation.
+- Shape keys: create, edit, rename, deform and animate.
+- Two and three bone IK posing, pose comparison, weight mirroring and balancing.
+
+**Scene**
+- Searchable object hierarchy, focus and X-ray, quick layout, lights and world settings.
+- Automatic recovery copies and a pre-export check.
+
+**Platforms**
+- macOS (Apple Silicon and Intel) added alongside Windows and Linux. VR on macOS is experimental.
+
+### Fixes and performance
+- Picking on dense meshes: on a 40,000-face test mesh, repeat picks fell from about 60-125 ms to under 11 ms. The first pick after an edit still takes that long.
+- Menu drawing is about 15 times cheaper.
+- Rotating or scaling an object no longer cancels itself.
+- Cancelling or undoing a pose no longer leaves bones displaced.
+- A refused Blender operation now shows a message instead of ending the VR session.
+- Undo restores deleted objects together with their children.
+- Command handling rebuilt as one list instead of dozens of nested layers.
+
+## Pre-release history: v0.9.0 development branch — all open pull requests integrated
 
 Merges #45, #53, #60–#115, #117–#131, #133, #135, #136, #138–#141, #143–#145, #147, #148,
 #150–#152, #155–#160, #162, #163 and #165–#171. Those branches had never been run together in
@@ -28,7 +77,7 @@ Blender; the add-on could not be enabled once they were combined. Fixed while in
 
 Not verified: any physical headset, macOS or Windows graphics, or SteamVR hand tracking.
 
-## v0.9.0 development — controller-drawn native Curves (unreleased)
+## Pre-release history: v0.9.0 development branch — controller-drawn native Curves
 
 - Added a dominant-controller grip stroke workflow to the existing Shapes → Curve menu.
 - Added a GPU-only preview with explicit Confirm, Close Path and Cancel; no scene data is created before confirmation.

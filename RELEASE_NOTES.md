@@ -1,39 +1,51 @@
-# Mesh XR v0.8.5 — development candidate
+# Mesh XR v0.8.5
 
-This package is **unreleased development code**, not a certified stable build.
-The last published release remains v0.8.0. Platform-matrix and physical Quest 3/
-SteamVR acceptance remain outstanding; stable publication is blocked by the
-release-channel check.
+Changes since 0.7.6, the previous version on Blender Extensions.
 
-## Included
+**Please note:** this release has passed automated tests in Blender 4.2, 4.5, 5.0, 5.2 and 5.3 on Linux, using a simulated headset. It has **not** yet been tested on a physical headset, on SteamVR hand tracking, or with Windows or macOS graphics. Save your work and report problems on GitHub.
 
-- Searchable native wrist hierarchy with selection, visibility and locks.
-- HSV wheel/sliders, RGB adjustments, headset HEX keypad and saved swatches.
-- Native Mirror, Array and Curve modifier controls. Optional Preview captures input;
-  Back offers Apply/Cancel/Resume, Apply creates one undo entry, and tracking loss cancels.
-- Editable Bézier curves, Point/Spot/Area/Sun lighting and world/volume controls.
-- Approximate 2700/4000/6500 K light presets and explicit editable flicker keyframes.
-- Parenting, Empty groups, reversible Join/Join as Copy/Unmerge, Separate and Extract Copy.
-- Boolean Difference/Union/Intersect with protected native modifiers and guarded Apply.
-- Native image overlay painting, layers, brush/erase/fill and per-stroke undo/cancel.
-- Correct vertex-group names and locks when recreating Join/Separate outputs during redo.
-- One consolidated roadmap and current feature/release checklist.
+## New in this release
 
-## Controls and limits
+**Controls and comfort**
+- Radial menu on your other hand: hold its Trigger, tilt that thumbstick, release to choose. The classic menu is still available.
+- Animated hands, with real finger joints from the optional SteamVR bridge when it supplies them.
+- First-run guide inside the headset (again under Creator, then Travel).
+- Haptic ticks when you point at a button or mesh element. Haptics are now on by default.
+- Precision Grab, hand position calibration and controller diagnostics.
 
-For selected-geometry Separate/Extract, select vertices in Edit Mode and return to
-Object Mode. Source meshes remain retained. Texture Paint uses generated overlay
-layers and explicit PNG saving; unsafe linked/shared, modifier or shape-key cases
-are refused. Light flicker creates a 24-frame native action only when explicitly
-requested and never overwrites an existing animation. Full input-router replacement,
-freehand curve strokes, IK and animation tools remain future roadmap work.
+**Modelling**
+- Knife (Edit, More, Geometry): place points and cut straight lines across visible faces. Cuts run edge to edge.
+- Loop and ring selection, select similar, quick selection sets, seam and crease marking.
+- Quad tools: pair triangles, fill holes, bridge, inset, grid, planarise, relax, face strips and quality checks.
+- Snapping, axis snap, exact numeric movement, mirroring, even spacing, straighten, surface placement, weld preview, symmetry and topology checks.
+- Booleans, Join and Separate, Mirror, Array and Curve modifiers.
+- Editable curves, including drawing them with the controller.
 
-## Validation
+**UV, colour and materials**
+- UV island selection, matching, alignment, tile movement, texel snapping and density, winding and seam checks.
+- Texture painting on overlay layers.
+- Colour wheel, RGB sliders, HEX keypad and saved swatches.
 
-All 39 test scripts passed across Linux Blender 4.2.0, 4.5.0, 5.0.0 and 5.2.2,
-with Python used for pure/package checks. The 0.8.5 ZIP passes integrity checks.
-See TESTING.md for exact evidence. Automated Blender/package checks do not
-substitute for real headset control, interruption and comfort testing.
+**Animation and rigging**
+- Timeline, markers, playback range, transform keyframes and interpolation.
+- Shape keys: create, edit, rename, deform and animate.
+- Two and three bone IK posing, pose comparison, weight mirroring and balancing.
+
+**Scene**
+- Searchable object hierarchy, focus and X-ray, quick layout, lights and world settings.
+- Automatic recovery copies and a pre-export check.
+
+**Platforms**
+- macOS (Apple Silicon and Intel) added alongside Windows and Linux. VR on macOS is experimental.
+
+## Fixes and performance
+- Picking on dense meshes: on a 40,000-face test mesh, repeat picks fell from about 60-125 ms to under 11 ms. The first pick after an edit still takes that long.
+- Menu drawing is about 15 times cheaper.
+- Rotating or scaling an object no longer cancels itself.
+- Cancelling or undoing a pose no longer leaves bones displaced.
+- A refused Blender operation now shows a message instead of ending the VR session.
+- Undo restores deleted objects together with their children.
+- Command handling rebuilt as one list instead of dozens of nested layers.
 
 ---
 
