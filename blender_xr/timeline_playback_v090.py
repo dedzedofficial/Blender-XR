@@ -37,11 +37,6 @@ def _window_screen_area(context):
     return window, screen, area
 
 
-def _playing(context):
-    _window, screen, _area = _window_screen_area(context)
-    return bool(screen.is_animation_playing)
-
-
 def _execute(context, action):
     """Execute Blender's screen animation operators in their own UI context."""
     if action not in {_TOGGLE, _REVERSE}:

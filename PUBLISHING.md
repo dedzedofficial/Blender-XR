@@ -1,10 +1,9 @@
 # Mesh XR — local validation and manual publishing
 
-GitHub Actions workflows were removed from `main` on **18 November 2026** to
-avoid unattended runner usage. Mesh XR is a native Blender desktop extension,
-not a GitHub-hosted service. Commits and pull requests do **not** automatically
-validate or publish an installer. Do not restore the deleted workflows merely
-to fix a draft pull-request conflict.
+Automatic GitHub Actions runs were turned off on **18 November 2026** to avoid
+unattended runner usage. Commits and pull requests do **not** validate or
+publish an installer. One workflow, `Validate Mesh XR`, can be started by hand
+from the Actions tab; it tests and packages but never publishes.
 
 ## Build and validate locally
 

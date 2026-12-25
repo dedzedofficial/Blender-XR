@@ -13,8 +13,8 @@ from mathutils import Vector
 from mathutils.kdtree import KDTree
 
 from . import (input_ownership_v080, menus, mesh_selection_tools_v086,
-               mesh_topology_audit_v090, runtime, selection,
-               selection_quicksets_v090, v065)
+               mesh_topology_audit_v090, selection, selection_quicksets_v090,
+               v065)
 
 _PAGE = 'XR_SYMMETRY_AUDIT_090'
 _ENTRY = 'XR_SYMMETRY_AUDIT_MENU'

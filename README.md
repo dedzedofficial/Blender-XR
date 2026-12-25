@@ -1,6 +1,6 @@
 # Mesh XR v0.8.5 (development alpha)
 
-**Development roadmap:** [one-page release plan](ROADMAP.md) · [0.8.5 completion checklist](V0_8_5_PLAN.md). Version 0.8.5 is not yet released.
+**Development roadmap:** [one-page release plan](ROADMAP.md) · [0.8.5 completion checklist](docs/archive/V0_8_5_PLAN.md). Version 0.8.5 is not yet released.
 
 **Local build and regression checks:** GitHub Actions workflows were removed to keep this a local-first desktop project. On Windows run `./dev-local.ps1 -Build -BlenderPath 'C:\\Program Files\\Blender Foundation\\Blender 4.5\\blender.exe'` to test Python, verify the ZIP and execute all Blender integration scripts. Repeat with the other supported Blender versions. See [local publishing and release gates](PUBLISHING.md). These checks do not replace physical headset validation.
 

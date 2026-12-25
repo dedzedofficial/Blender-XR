@@ -8,13 +8,12 @@ on tracking loss. Paint stays editable/savable as Blender image data.
 """
 from array import array
 import math
-import os
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
 
-from . import actions, input_ownership_v080, menus, mesh, native_curves_v080, v065
+from . import input_ownership_v080, menus, mesh, native_curves_v080, v065
 
 _PAGE = 'XR_TEXTURE_PAINT_085'
 _RES_PAGE = 'XR_TEXTURE_RES_085'
@@ -445,7 +444,7 @@ def _cancel(session, rollback=True):
 def _tick(session, context):
     try:
         pressed, cancel, origin, direction = native_curves_v080._input_sample(session, context)
-    except (RuntimeError, TypeError, ValueError, IndexError, AttributeError) as exc:
+    except (RuntimeError, TypeError, ValueError, IndexError, AttributeError):
         clean = _cancel(session, True)
         session._xr_rearm_required = True
         if clean:

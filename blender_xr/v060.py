@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """v0.6 headset workflow for materials, textures and UV mapping."""
 import bpy
-from mathutils import Vector
-from . import drawing, material_uv, materials, statistics, uv_tools, v056, v065
+from . import drawing, material_uv, materials, uv_tools, v056, v065
 
 
 _MATERIAL_PAGES = {'MATERIAL_HOME','MATERIAL_PROPS','MATERIAL_SLOTS','MATERIAL_TEXTURES'}
@@ -85,21 +84,19 @@ def _patch_menu_draw():
         if page not in _MATERIAL_PAGES | _UV_PAGES:
             return
         obj = bpy.context.view_layer.objects.active
-        v056._draw_rect(self, shader, -0.108, 0.135, 0.280, 0.026,
-                        (0.015, 0.025, 0.04, 0.99), 0.0020)
         summary = uv_tools.summary(obj) if page in _UV_PAGES else _material_summary(page, settings, obj)
-        v056._draw_text(self, shader, summary, -0.105, 0.153, 0.0021)
+        drawing.draw_summary(self, shader, summary)
         if page != 'UV_PREVIEW':
             return
         # A compact, normalized wireframe preview keeps UV inspection in-headset
         # without trying to recreate Blender's complete UV Editor in VR.
-        v056._draw_rect(self, shader, -0.145, -0.145, 0.290, 0.235,
+        v056._draw_rect(self, shader, -0.145, -0.145, 0.290, 0.200,
                         (0.025, 0.04, 0.055, 0.98), 0.0021)
         for line in (0.0, 0.25, 0.5, 0.75, 1.0):
             x = -0.135 + line * 0.270
-            y = -0.135 + line * 0.215
+            y = -0.135 + line * 0.182
             drawing.draw_batch(shader, 'LINES',
-                [self.world(x, -0.135, 0.0025), self.world(x, 0.080, 0.0025)],
+                [self.world(x, -0.135, 0.0025), self.world(x, 0.047, 0.0025)],
                 (0.10, 0.18, 0.22, 1.0))
             drawing.draw_batch(shader, 'LINES',
                 [self.world(-0.135, y, 0.0025), self.world(0.135, y, 0.0025)],
@@ -110,8 +107,8 @@ def _patch_menu_draw():
             segments = []
         points = []
         for ax, ay, bx, by in segments:
-            points.extend((self.world(-0.135 + ax * 0.270, -0.135 + ay * 0.215, 0.0028),
-                           self.world(-0.135 + bx * 0.270, -0.135 + by * 0.215, 0.0028)))
+            points.extend((self.world(-0.135 + ax * 0.270, -0.135 + ay * 0.182, 0.0028),
+                           self.world(-0.135 + bx * 0.270, -0.135 + by * 0.182, 0.0028)))
         if points:
             drawing.draw_batch(shader, 'LINES', points, (0.18, 0.92, 1.0, 1.0))
 

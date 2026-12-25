@@ -4,8 +4,8 @@
 When a radial menu is active this wrapper does NOT dispatch the legacy XR
 tick: locomotion, turning, picking and editing cannot run underneath the menu.
 """
-from mathutils import Vector, Quaternion
-from . import actions, radial_logic_v080, input_ownership_v080, input_safety_v086
+from mathutils import Vector
+from . import radial_logic_v080, input_ownership_v080, input_safety_v086
 
 
 def patch_runtime(Runtime):

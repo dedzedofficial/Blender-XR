@@ -61,7 +61,3 @@ def support_info(blender_version=(5, 2, 2), has_openxr=False,
 def current_info(bpy):
     return support_info(bpy.app.version,
                         bool(getattr(bpy.app.build_options, 'xr_openxr', False)))
-
-
-def runtime_help(bpy):
-    return current_info(bpy)['message']

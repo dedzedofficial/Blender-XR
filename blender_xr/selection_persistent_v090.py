@@ -9,8 +9,8 @@ or proprietary serialized selection object is created.
 import bmesh
 import bpy
 
-from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
-               selection_quicksets_v090, v065)
+from . import (input_ownership_v080, menus, mesh, selection_quicksets_v090,
+               v065)
 
 _PAGE = 'XR_PERSISTENT_SELECTION_090'
 _PARENT = selection_quicksets_v090._PAGE

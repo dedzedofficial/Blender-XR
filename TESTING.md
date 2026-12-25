@@ -1,33 +1,33 @@
 # Mesh XR testing
 
-## Current local-first verification (since 18 November 2026)
+## Automated checks
 
-GitHub Actions validation and release workflows have been removed from `main`.
-Use `./dev-local.ps1 -Build -BlenderPath 'C:\\Program Files\\Blender Foundation\\Blender 4.5\\blender.exe'` on Windows to run the pure Python checks, build and checksum the extension ZIP, and run all Blender-dependent test scripts in fresh background processes. Change `-BlenderPath` for each supported Blender version. Omitting `-BlenderPath` skips Blender integration; omitting `-Build` skips package validation. The physical headset/platform sign-off is still manual. Historical CI references below describe earlier releases, not a currently active workflow.
+```
+python scripts/build.py                          # installer ZIP and checksum
+python scripts/run_tests.py --blender PATH       # every test in your Blender
+pip install bpy==5.2.2 && python scripts/run_tests.py   # or without Blender installed
+```
 
-## Current CI and release-gate status — 2026-11-25
+On Windows `./dev-local.ps1 -Build -BlenderPath 'C:\Program Files\...\blender.exe'` does the
+same. The `Validate Mesh XR` workflow is manual only (Actions → Run workflow) and runs these on Blender 4.2 LTS, 4.5 LTS, 5.0 and 5.2, plus
+packaging on Windows and macOS. It never publishes anything.
 
-**Current `main` has no active GitHub Actions workflows.** Commit [`8a8c7a8`](https://github.com/dedzedofficial/Blender-XR/commit/8a8c7a8320ceded73a616fe699bdb01ffb8e3baf), dated 18 November 2026, removed `.github/workflows/check.yml`, `.github/workflows/release.yml` and `.github/workflows/build-icon-textures.yml`. The matrix and release instructions below therefore describe the last recorded workflow design; they are not active checks or a current release gate.
+What the newer tests cover:
 
-### Last verified automated results
+- `test_menu_sweep_v090.py` presses every wrist-menu button in 30 scenes. A button must work or
+  refuse with a readable message, and Undo/Redo must reproduce the scene exactly.
+- `test_feature_workflows_v090.py` runs multi-step tools to their result and back through history.
+- `test_virtual_headset_v090.py` drives the real frame loop with a simulated OpenXR session.
+- `test_menu_layout_v090.py` checks that menus, messages and tooltips fit and have glyphs.
 
-- [Validate Mesh XR run #42863367176](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367176), 10 November 2026, commit [`52e2eb8`](https://github.com/dedzedofficial/Blender-XR/commit/52e2eb8acdd3830717e1cd7abc65e097ff7174b2): Blender 4.2.0, 4.5.0, 5.0.0 and 5.2.2 validation jobs all succeeded.
-- In that same run, the Windows 2022 package job, macOS 15 Apple Silicon package/integration job (Blender 5.2.2), and macOS 15 Intel package/integration job (Blender 4.5.15) all succeeded. The `preview-package` job was skipped because this was a push run.
-- [Package and release Mesh XR run #42863367369](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367369), on the same commit, completed its validation jobs and release job successfully.
-- The macOS jobs ran Blender in background mode on hosted macOS runners. They verify packaging and the listed Blender integration tests, **not** interactive GUI rendering, a physical OpenXR headset, Quest 3 tracking, or SteamVR controller ergonomics.
-- No workflow runs were associated with the sampled open draft PR heads #110, #165, #168, #169 or #170 when checked on 25 November 2026. The older sample (#162, #163, #166 and #167) was also empty on 24 November. Treat these branches as unvalidated until their tests are actually run.
-- Branch-protection status could not be independently read through the connected GitHub API permissions during the 25 November pass (the endpoint returned HTTP 403). Verify `main` protection in repository settings and require the Blender-version and package checks before merging.
-- The branch inventory returned 178 branch refs (100 on page 1 and 78 on page 2). GitHub reports 101 open draft PRs in the repository. This is a large active backlog rather than a small release candidate set.
+**None of this replaces a headset.** Comfort, frame rate, controller bindings, haptics and
+visual alignment still need a person with the hardware; use the checklists below. Blender 4.2.0
+itself can crash in mesh undo; use a later 4.2 LTS patch.
 
-### What must happen before the next merge or release
-
-A draft workflow restoration is now proposed in [PR #170](https://github.com/dedzedofficial/Blender-XR/pull/170). It restores the Blender matrix and desktop package validation without restoring any release/publishing workflow. It has no fresh Actions run yet; keep it draft until a user-authored push or a later merged-base run validates it.
-
-1. Restore or replace the validation workflow and add explicit `pull_request` and `push` triggers. The workflow definition removed on 18 November only declared `workflow_dispatch` and `workflow_call`; restoring it unchanged would not automatically validate pull requests.
-2. Restore the icon-generation workflow or document and run its replacement as part of package preparation.
-3. Enable branch protection on `main` and require the Blender-version and desktop-package checks before merging.
-4. Run the complete Blender matrix and platform packaging checks against the exact candidate commit. Do not use the 10 November result as evidence for later source changes.
-5. Complete the manual OpenXR/Quest 3/SteamVR acceptance checklist below and record the exact headset, controller, transport and runtime versions before claiming hardware support.
+The last run of the earlier workflow was 10 November 2026
+([validation](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367176),
+[package](https://github.com/dedzedofficial/Blender-XR/actions/runs/42863367369)) and predates
+everything merged since.
 
 ## v0.7.6 Weight Paint Mode and Ctrl+P parenting acceptance
 

@@ -10,87 +10,70 @@ bl_info = {
 import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProperty, IntProperty, PointerProperty
 from bpy.app.handlers import persistent
-from . import armature_v076, interaction_v076, pose_compare_v090, rigging_v076, weight_mirror_v086, weight_balance_v086, material_uv, materials, mesh, preferences, project, runtime, statistics, status, platform_support, ui_v076, input_v080, input_ownership_v080, recovery_v080, quality_v080, focus_v080, creator_hub_v080, scene_hierarchy_v080, hierarchy_rename_v086, precision_selection_v086, axis_nudge_v086, mesh_selection_tools_v086, edge_marks_v090, selection_quicksets_v090, selection_persistent_v090, mesh_select_similar_v090, mesh_weld_preview_v090, mesh_topology_audit_v090, mesh_quad_pair_v090, mesh_quad_hole_v090, mesh_quad_bridge_v090, mesh_quad_quality_v090, mesh_quad_inset_v090, mesh_quad_grid_v090, mesh_quad_planarize_v090, mesh_quad_relax_v090, mesh_quad_pole_v090, mesh_quad_face_strip_v090, mesh_symmetry_audit_v090, uv_island_inspector_v090, uv_density_audit_v090, uv_island_match_v090, uv_island_orient_v090, uv_tile_move_v090, uv_texel_snap_v090, uv_winding_audit_v090, uv_boundary_audit_v090, mesh_plane_align_v086, mesh_active_face_plane_v090, mesh_snap_v086, mesh_axis_snap_v090, mesh_numeric_move_v090, mesh_even_spacing_v090, mesh_edge_chain_spacing_v090, mesh_straight_chain_v090, mesh_reflect_v086, surface_magnet_v086, measure_apply_v086, shape_key_v090, shape_key_rename_v090, shape_key_structure_v090, shape_key_deform_v090, shape_keyframes_v090, transform_keyframes_v090, animation_interpolation_v090, keyframe_delete_v090, animation_key_navigation_v090, timeline_v090, timeline_markers_v090, timeline_playback_v090, timeline_range_v090, color_studio_v080, native_modifiers_v080, native_curves_v080, curve_stroke_v090, native_lighting_v080, world_atmosphere_v080, assembly_v085, booleans_v085, join_split_v085, texture_paint_v085, v05, v052, v056, v060, v071, v075_features
-v05.patch(runtime.Runtime)
-v056.patch(runtime.Runtime)
-v060.patch(runtime.Runtime)
-v071.patch(runtime.Runtime)
-armature_v076.install_pages()
-armature_v076.patch_runtime(runtime.Runtime)
-rigging_v076.install_pages()
-rigging_v076.patch_runtime(runtime.Runtime)
-weight_mirror_v086.patch_runtime(runtime.Runtime)
-weight_balance_v086.patch_runtime(runtime.Runtime)
-interaction_v076.install_pages()
-interaction_v076.patch_runtime(runtime.Runtime)
-pose_compare_v090.patch_runtime(runtime.Runtime)
-input_v080.patch_runtime(runtime.Runtime)
-focus_v080.patch_runtime(runtime.Runtime)
-creator_hub_v080.patch_runtime(runtime.Runtime)
-scene_hierarchy_v080.patch_runtime(runtime.Runtime)
-hierarchy_rename_v086.patch_runtime(runtime.Runtime)
-precision_selection_v086.patch_runtime(runtime.Runtime)
-axis_nudge_v086.patch_runtime(runtime.Runtime)
-mesh_selection_tools_v086.patch_runtime(runtime.Runtime)
-edge_marks_v090.patch_runtime(runtime.Runtime)
-selection_quicksets_v090.patch_runtime(runtime.Runtime)
-selection_persistent_v090.patch_runtime(runtime.Runtime)
-mesh_select_similar_v090.patch_runtime(runtime.Runtime)
-mesh_weld_preview_v090.patch_runtime(runtime.Runtime)
-mesh_topology_audit_v090.patch_runtime(runtime.Runtime)
-mesh_quad_pair_v090.patch_runtime(runtime.Runtime)
-mesh_quad_hole_v090.patch_runtime(runtime.Runtime)
-mesh_quad_bridge_v090.patch_runtime(runtime.Runtime)
-mesh_quad_quality_v090.patch_runtime(runtime.Runtime)
-mesh_quad_inset_v090.patch_runtime(runtime.Runtime)
-mesh_quad_grid_v090.patch_runtime(runtime.Runtime)
-mesh_quad_planarize_v090.patch_runtime(runtime.Runtime)
-mesh_quad_relax_v090.patch_runtime(runtime.Runtime)
-mesh_quad_pole_v090.patch_runtime(runtime.Runtime)
-mesh_quad_face_strip_v090.patch_runtime(runtime.Runtime)
-mesh_symmetry_audit_v090.patch_runtime(runtime.Runtime)
-uv_island_inspector_v090.patch_runtime(runtime.Runtime)
-uv_density_audit_v090.patch_runtime(runtime.Runtime)
-uv_island_match_v090.patch_runtime(runtime.Runtime)
-uv_island_orient_v090.patch_runtime(runtime.Runtime)
-uv_tile_move_v090.patch_runtime(runtime.Runtime)
-uv_texel_snap_v090.patch_runtime(runtime.Runtime)
-uv_winding_audit_v090.patch_runtime(runtime.Runtime)
-uv_boundary_audit_v090.patch_runtime(runtime.Runtime)
-mesh_plane_align_v086.patch_runtime(runtime.Runtime)
-mesh_active_face_plane_v090.patch_runtime(runtime.Runtime)
-mesh_snap_v086.patch_runtime(runtime.Runtime)
-mesh_axis_snap_v090.patch_runtime(runtime.Runtime)
-mesh_numeric_move_v090.patch_runtime(runtime.Runtime)
-mesh_even_spacing_v090.patch_runtime(runtime.Runtime)
-mesh_edge_chain_spacing_v090.patch_runtime(runtime.Runtime)
-mesh_straight_chain_v090.patch_runtime(runtime.Runtime)
-mesh_reflect_v086.patch_runtime(runtime.Runtime)
-surface_magnet_v086.patch_runtime(runtime.Runtime)
-measure_apply_v086.patch_runtime(runtime.Runtime)
-shape_key_v090.patch_runtime(runtime.Runtime)
-shape_key_rename_v090.patch_runtime(runtime.Runtime)
-shape_key_structure_v090.patch_runtime(runtime.Runtime)
-shape_key_deform_v090.patch_runtime(runtime.Runtime)
-shape_keyframes_v090.patch_runtime(runtime.Runtime)
-transform_keyframes_v090.patch_runtime(runtime.Runtime)
-animation_interpolation_v090.patch_runtime(runtime.Runtime)
-keyframe_delete_v090.patch_runtime(runtime.Runtime)
-animation_key_navigation_v090.patch_runtime(runtime.Runtime)
-timeline_v090.patch_runtime(runtime.Runtime)
-timeline_markers_v090.patch_runtime(runtime.Runtime)
-timeline_playback_v090.patch_runtime(runtime.Runtime)
-timeline_range_v090.patch_runtime(runtime.Runtime)
-color_studio_v080.patch_runtime(runtime.Runtime)
-native_modifiers_v080.patch_runtime(runtime.Runtime)
-native_curves_v080.patch_runtime(runtime.Runtime)
-native_lighting_v080.patch_runtime(runtime.Runtime)
-world_atmosphere_v080.patch_runtime(runtime.Runtime)
-assembly_v085.patch_runtime(runtime.Runtime)
-booleans_v085.patch_runtime(runtime.Runtime)
-join_split_v085.patch_runtime(runtime.Runtime)
-texture_paint_v085.patch_runtime(runtime.Runtime)
-input_ownership_v080.patch_runtime(runtime.Runtime)
+from . import (
+    material_uv, materials, mesh, platform_support, preferences, project,
+    quality_v080, recovery_v080, runtime, statistics, status, ui_v076, v052, v075_features,
+)
+from . import v05, v056, v060, v071
+from . import (
+    armature_v076, rigging_v076, weight_mirror_v086, weight_balance_v086,
+    interaction_v076, pose_compare_v090, input_v080, focus_v080, creator_hub_v080,
+    scene_hierarchy_v080, hierarchy_rename_v086, precision_selection_v086,
+    axis_nudge_v086, mesh_selection_tools_v086, edge_marks_v090,
+    selection_quicksets_v090, selection_persistent_v090, mesh_select_similar_v090,
+    mesh_weld_preview_v090, mesh_topology_audit_v090, mesh_quad_pair_v090,
+    mesh_quad_hole_v090, mesh_quad_bridge_v090, mesh_quad_quality_v090,
+    mesh_quad_inset_v090, mesh_quad_grid_v090, mesh_quad_planarize_v090,
+    mesh_quad_relax_v090, mesh_quad_pole_v090, mesh_quad_face_strip_v090,
+    mesh_symmetry_audit_v090, uv_island_inspector_v090, uv_density_audit_v090,
+    uv_island_match_v090, uv_island_orient_v090, uv_tile_move_v090, uv_texel_snap_v090,
+    uv_winding_audit_v090, uv_boundary_audit_v090, mesh_plane_align_v086,
+    mesh_active_face_plane_v090, mesh_snap_v086, mesh_axis_snap_v090,
+    mesh_numeric_move_v090, mesh_even_spacing_v090, mesh_edge_chain_spacing_v090,
+    mesh_straight_chain_v090, mesh_reflect_v086, surface_magnet_v086,
+    measure_apply_v086, shape_key_v090, shape_key_rename_v090, shape_key_structure_v090,
+    shape_key_deform_v090, shape_keyframes_v090, transform_keyframes_v090,
+    animation_interpolation_v090, keyframe_delete_v090, animation_key_navigation_v090,
+    timeline_v090, timeline_markers_v090, timeline_playback_v090, timeline_range_v090,
+    color_studio_v080, native_modifiers_v080, native_curves_v080, native_lighting_v080,
+    world_atmosphere_v080, assembly_v085, booleans_v085, join_split_v085,
+    texture_paint_v085, input_ownership_v080,
+)
+
+for _module in (v05, v056, v060, v071):
+    _module.patch(runtime.Runtime)
+
+# Each tool extends the wrist menu and wraps Runtime.command. Order matters:
+# later tools see an action first and may add buttons to earlier tools' pages.
+# input_ownership_v080 stays last so it guards every other handler.
+TOOLS = (
+    armature_v076, rigging_v076, weight_mirror_v086, weight_balance_v086,
+    interaction_v076, pose_compare_v090, input_v080, focus_v080, creator_hub_v080,
+    scene_hierarchy_v080, hierarchy_rename_v086, precision_selection_v086,
+    axis_nudge_v086, mesh_selection_tools_v086, edge_marks_v090,
+    selection_quicksets_v090, selection_persistent_v090, mesh_select_similar_v090,
+    mesh_weld_preview_v090, mesh_topology_audit_v090, mesh_quad_pair_v090,
+    mesh_quad_hole_v090, mesh_quad_bridge_v090, mesh_quad_quality_v090,
+    mesh_quad_inset_v090, mesh_quad_grid_v090, mesh_quad_planarize_v090,
+    mesh_quad_relax_v090, mesh_quad_pole_v090, mesh_quad_face_strip_v090,
+    mesh_symmetry_audit_v090, uv_island_inspector_v090, uv_density_audit_v090,
+    uv_island_match_v090, uv_island_orient_v090, uv_tile_move_v090, uv_texel_snap_v090,
+    uv_winding_audit_v090, uv_boundary_audit_v090, mesh_plane_align_v086,
+    mesh_active_face_plane_v090, mesh_snap_v086, mesh_axis_snap_v090,
+    mesh_numeric_move_v090, mesh_even_spacing_v090, mesh_edge_chain_spacing_v090,
+    mesh_straight_chain_v090, mesh_reflect_v086, surface_magnet_v086,
+    measure_apply_v086, shape_key_v090, shape_key_rename_v090, shape_key_structure_v090,
+    shape_key_deform_v090, shape_keyframes_v090, transform_keyframes_v090,
+    animation_interpolation_v090, keyframe_delete_v090, animation_key_navigation_v090,
+    timeline_v090, timeline_markers_v090, timeline_playback_v090, timeline_range_v090,
+    color_studio_v080, native_modifiers_v080, native_curves_v080, native_lighting_v080,
+    world_atmosphere_v080, assembly_v085, booleans_v085, join_split_v085,
+    texture_paint_v085, input_ownership_v080,
+)
+for _module in TOOLS:
+    if _module in (armature_v076, rigging_v076, interaction_v076):
+        _module.install_pages()
+    _module.patch_runtime(runtime.Runtime)
 # Keep the v0.6 desktop panels grouped with the renamed add-on without changing
 # the stable blender_xr operator/property namespace or persisted material node names.
 material_uv.BXR_PT_materials_v060.bl_category='Blender XR'
@@ -447,8 +430,14 @@ def load_pre(*_args):
         runtime.CURRENT=None
 
 
-CLASSES=(preferences.BXR_Preferences,BXR_Settings,BXR_OT_session,BXR_OT_stop,BXR_OT_save,BXR_OT_tool,
-         BXR_OT_apply_color,BXR_OT_shade,BXR_OT_bridge_command,BXR_PT_panel) + material_uv.CLASSES + v075_features.CLASSES + armature_v076.CLASSES + rigging_v076.CLASSES + weight_mirror_v086.CLASSES + weight_balance_v086.CLASSES + mesh_select_similar_v090.CLASSES + edge_marks_v090.CLASSES + mesh_weld_preview_v090.CLASSES + mesh_topology_audit_v090.CLASSES + mesh_quad_pair_v090.CLASSES + mesh_quad_hole_v090.CLASSES + mesh_quad_bridge_v090.CLASSES + mesh_quad_quality_v090.CLASSES + mesh_quad_inset_v090.CLASSES + mesh_quad_grid_v090.CLASSES + mesh_quad_planarize_v090.CLASSES + mesh_quad_relax_v090.CLASSES + mesh_quad_pole_v090.CLASSES + mesh_quad_face_strip_v090.CLASSES + mesh_numeric_move_v090.CLASSES + mesh_even_spacing_v090.CLASSES + mesh_edge_chain_spacing_v090.CLASSES + mesh_straight_chain_v090.CLASSES + mesh_active_face_plane_v090.CLASSES + mesh_symmetry_audit_v090.CLASSES + uv_island_inspector_v090.CLASSES + uv_density_audit_v090.CLASSES + uv_island_match_v090.CLASSES + uv_island_orient_v090.CLASSES + uv_tile_move_v090.CLASSES + uv_texel_snap_v090.CLASSES + uv_winding_audit_v090.CLASSES + uv_boundary_audit_v090.CLASSES + shape_key_v090.CLASSES + shape_key_structure_v090.CLASSES + shape_key_deform_v090.CLASSES + shape_keyframes_v090.CLASSES + transform_keyframes_v090.CLASSES + timeline_v090.CLASSES + timeline_markers_v090.CLASSES + timeline_playback_v090.CLASSES + timeline_range_v090.CLASSES + quality_v080.CLASSES + recovery_v080.CLASSES + color_studio_v080.CLASSES + (v071.BXR_OT_quick_layout,)
+CLASSES = (
+    preferences.BXR_Preferences, BXR_Settings, BXR_OT_session, BXR_OT_stop, BXR_OT_save,
+    BXR_OT_tool, BXR_OT_apply_color, BXR_OT_shade, BXR_OT_bridge_command, BXR_PT_panel,
+    v071.BXR_OT_quick_layout,
+    *(cls for module in (material_uv, v075_features, quality_v080, recovery_v080, *TOOLS)
+      for cls in getattr(module, 'CLASSES', ())),
+)
+
 
 def register():
     for cls in CLASSES:

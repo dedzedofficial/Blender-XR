@@ -12,7 +12,7 @@ Updated 15 November 2026. **Development work is not a stable release.**
 - Release blockers: supported-version/platform checks, extension preview and physical
   Quest 3/SteamVR acceptance. The full input-router replacement is still unfinished.
 - New code in the 0.8.5 completion branch is implemented but must pass release gates
-  before being called shipped. [Detailed 0.8.5 checklist](V0_8_5_PLAN.md).
+  before being called shipped. [Detailed 0.8.5 checklist](docs/archive/V0_8_5_PLAN.md).
 
 ## 0.8.5 — finish and protect the essentials
 
@@ -195,7 +195,7 @@ This page is the release-order index. The original detailed ideas remain availab
 unchecked historical boxes do not override the current code audit.
 
 - [Full creator feature catalogue](CREATOR_DEVELOPMENT_PLAN.md): every detailed proposal and acceptance scenario.
-- [Original v0.8 plan](V0_8_PLAN.md): tracking, interaction, rigging and safety requirements.
-- [Input architecture audit](V0_8_SYSTEM_AUDIT_AND_INPUT_PLAN.md).
+- [Original v0.8 plan](docs/archive/V0_8_PLAN.md): tracking, interaction, rigging and safety requirements.
+- [Input architecture audit](docs/archive/V0_8_SYSTEM_AUDIT_AND_INPUT_PLAN.md).
 - [Previous roadmap](docs/archive/ROADMAP_before_085.md): retained without dropping earlier ideas.
 - [Testing](TESTING.md) and [platform compatibility](PLATFORM_COMPATIBILITY.md).

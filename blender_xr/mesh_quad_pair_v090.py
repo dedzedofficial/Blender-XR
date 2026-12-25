@@ -10,7 +10,6 @@ import math
 
 import bpy
 import bmesh
-from mathutils import Vector
 
 from . import (input_ownership_v080, menus, mesh, mesh_selection_tools_v086,
                mesh_topology_audit_v090, mesh_weld_preview_v090, runtime,

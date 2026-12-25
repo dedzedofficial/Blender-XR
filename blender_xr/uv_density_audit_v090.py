@@ -11,7 +11,6 @@ import math
 import statistics
 
 import bpy
-from mathutils import Vector
 
 from . import (input_ownership_v080, menus, mesh_selection_tools_v086,
                runtime, selection, selection_quicksets_v090,

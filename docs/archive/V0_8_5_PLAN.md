@@ -7,7 +7,7 @@
 ## Completion scope — 15 November 2026
 
 The creator requested a practical 0.8.5 completion plus one simple giant roadmap.
-[ROADMAP.md](ROADMAP.md) is now the release-order index. Earlier detailed plans remain
+[ROADMAP.md](../../ROADMAP.md) is now the release-order index. Earlier detailed plans remain
 historical requirements; their old status tables must not be treated as a current audit.
 
 Implementation in the completion branch:

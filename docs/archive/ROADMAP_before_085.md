@@ -1,7 +1,7 @@
 # Mesh XR roadmap
 
 > **Current code-audited development order (9 November 2026):**
-> [Creator Capability Development Plan](CREATOR_DEVELOPMENT_PLAN.md).
+> [Creator Capability Development Plan](../../CREATOR_DEVELOPMENT_PLAN.md).
 > This covers all required missing XR workflows (atomic Weight Paint undo,
 > unified input, Isolation/X-Ray, precision selection and controller IK),
 > plus precise mesh editing/retopology research, character tooling, modular
@@ -23,7 +23,7 @@
 
 **Next target:** [Mesh XR v0.8 — VR-first workflow and rigging completion plan](V0_8_PLAN.md) and [Deep System Audit / Hands / Finger Tracking / Radial Menu](V0_8_SYSTEM_AUDIT_AND_INPUT_PLAN.md).
 
-Shipped details: [CHANGELOG.md](CHANGELOG.md). Version 0.8 and later items are **proposals**, not completed features.
+Shipped details: [CHANGELOG.md](../../CHANGELOG.md). Version 0.8 and later items are **proposals**, not completed features.
 
 ## v0.7.5 — workflow expansion (development)
 

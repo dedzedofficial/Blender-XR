@@ -411,7 +411,7 @@ def run():
         try:
             input_ownership_v080.dispatch_command(
                 direct, None, 'FAIL', DispatchProbe.command)
-        except RuntimeError:
+        except ValueError:
             pass
         else:
             raise AssertionError('Direct dispatcher swallowed handler failure')
@@ -433,8 +433,10 @@ def run():
         probe._weight_stroke = None
         try:
             probe.command(None, 'FAIL')
-        except RuntimeError as exc:
+        except ValueError as exc:
+            # Reported to the user without ending the headset session.
             assert 'handler failed' in str(exc)
+            assert isinstance(exc.__cause__, RuntimeError)
         else:
             raise AssertionError('Handler exception was swallowed by dispatcher')
         assert probe._xr_command_depth == 0

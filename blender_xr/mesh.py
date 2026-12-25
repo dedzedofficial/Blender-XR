@@ -217,21 +217,6 @@ def select_face(obj, index, additive=False):
     select_element(obj, 'FACE', index, additive)
 
 
-def selected_faces(obj):
-    bm = editable(obj)
-    return [f for f in bm.faces if f.is_valid and f.select and not f.hide]
-
-
-def selected_edges(obj):
-    bm = editable(obj)
-    return [e for e in bm.edges if e.is_valid and e.select and not e.hide]
-
-
-def selected_vertices(obj):
-    bm = editable(obj)
-    return [v for v in bm.verts if v.is_valid and v.select and not v.hide]
-
-
 def selected_geometry(obj, mode=None):
     mode = mode or selection_mode()
     bm = editable(obj)

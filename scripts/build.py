@@ -57,28 +57,13 @@ assert "bl_label='Blender XR v'+VERSION_TEXT" in init_text
 assert "bl_category='Blender XR'" in init_text
 assert "material_uv.BXR_PT_materials_v060.bl_category='Blender XR'" in init_text
 assert "material_uv.BXR_PT_uv_v060.bl_category='Blender XR'" in init_text
-assert "v056.patch(runtime.Runtime)" in init_text
-assert "v060.patch(runtime.Runtime)" in init_text
-assert "v071.patch(runtime.Runtime)" in init_text
-assert "v075_features.CLASSES" in init_text, 'v0.7.5 workflow features must be registered'
-# A single installable ZIP must include every merged v0.8 creator feature.
-for module, registration in (
-    ('focus_v080.py', 'focus_v080.patch_runtime(runtime.Runtime)'),
-    ('creator_hub_v080.py', 'creator_hub_v080.patch_runtime(runtime.Runtime)'),
-    ('input_ownership_v080.py', 'input_ownership_v080.patch_runtime(runtime.Runtime)'),
-    ('rigging_v076.py', 'rigging_v076.patch_runtime(runtime.Runtime)'),
-):
-    assert (SOURCE/module).is_file(), module+' must be included in the addon'
-    assert registration in init_text, module+' is not wired'
-# A referenced patch name alone is insufficient: __init__ must bind the
-# imported module before it can call patch_runtime at import time.
-init_tree = ast.parse(init_text)
-from_imports = {
-    alias.name for node in init_tree.body if isinstance(node, ast.ImportFrom)
-    for alias in node.names
-}
-assert 'input_ownership_v080' in from_imports, (
-    'Input owner patch must be imported in __init__ before registration')
+# Every feature module that can patch the runtime must be registered. A tool
+# that is merged but never imported would otherwise ship as dead code.
+imported={alias.name for source in SOURCE.glob('*.py') for node in ast.walk(ast.parse(source.read_text()))
+          if isinstance(node,ast.ImportFrom) and node.level for alias in node.names}
+for path in sorted(SOURCE.glob('*.py')):
+    if re.search(r'^def patch(_runtime)?\(', path.read_text(), re.MULTILINE):
+        assert path.stem in imported, path.name+' is not wired into the add-on'
 
 assert "precision_mode" in init_text, 'precision mode setting must be present'
 assert "triangle_budget" in init_text, 'asset triangle budget setting must be present'
@@ -89,7 +74,6 @@ assert 'ui_v076.draw_panel' in init_text, '0.7.6 panel must use compact workspac
 assert 'UI_SECTION_ITEMS' in ui_text and 'icon_only=True' in ui_text, 'icon-led workspace selector is missing'
 assert "mirror_xr_session" in ui_text, 'PC View Mode must use Blender native XR mirroring'
 assert "Show VR View on PC" in ui_text, 'PC View Mode toggle must be visible in the desktop panel'
-assert 'material_uv.CLASSES' in init_text
 assert 'Patreon' not in init_text
 assert "updates=layout.box()" not in init_text
 

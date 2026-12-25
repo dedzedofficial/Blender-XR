@@ -6,7 +6,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Quaternion, Vector
 
-from . import material_uv, menus, mesh, v065
+from . import menus, mesh, v065
 
 _MANAGED = 'Mesh XR '
 _UV_EDITS = {
@@ -130,7 +130,7 @@ def _rotate_object(obj, axis, degrees):
 
 def _rotate_edit(obj, axis, degrees):
     def operation():
-        bm = mesh.editable(obj)
+        mesh.editable(obj)
         verts = mesh.selected_transform_vertices(obj, mesh.selection_mode())
         if not verts:
             raise ValueError('Select geometry to rotate')

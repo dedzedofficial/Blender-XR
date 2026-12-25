@@ -227,8 +227,8 @@ class BXR_OT_quad_planarize(bpy.types.Operator):
 def install_pages():
     menus.add_entry(mesh_quad_quality_v090._PAGE, 'PLANARISE', _ENTRY)
     menus.PAGES[_PAGE] = (
-        ('WARP ≤ 5%', 'XR_QUAD_FLAT_FINE'),
-        ('WARP ≤ 20%', 'XR_QUAD_FLAT_WIDE'),
+        ('WARP < 5%', 'XR_QUAD_FLAT_FINE'),
+        ('WARP < 20%', 'XR_QUAD_FLAT_WIDE'),
         ('PREVIEW', _PREVIEW), ('BACK', 'BACK'),
     )
     menus.PAGES[_CONFIRM_PAGE] = (

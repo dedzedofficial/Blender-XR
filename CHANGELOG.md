@@ -1,5 +1,33 @@
 # Mesh XR changelog
 
+## v0.9.0 development — all open pull requests integrated (unreleased)
+
+Merges #45, #53, #60–#115, #117–#131, #133, #135, #136, #138–#141, #143–#145, #147, #148,
+#150–#152, #155–#160, #162, #163 and #165–#171. Those branches had never been run together in
+Blender; the add-on could not be enabled once they were combined. Fixed while integrating:
+
+- **Startup:** more than twelve buttons on a wrist page raised an error on import. The classic
+  menu now splits long pages, and tools add buttons through `menus.add_entry`.
+- **Controller transforms:** rotating or scaling an object cancelled itself, because rounding was
+  mistaken for an outside edit. Large meshes were also fully re-checked every frame.
+- **Posing:** cancelling, undoing or IK-posing several bones left them displaced. IK now lands
+  within about 2 mm and no longer re-evaluates the scene per joint. Pose selection works on 5.x.
+- **Mesh tools:** Flatten, Snap, Quad Quality, Quad Strips, Quad Grid, and the Inset and Planarise
+  confirmations failed on every use.
+- **Animation:** keying an object and its shape keys no longer blocks both (Blender 4.4+), and a
+  keyed shape key no longer locks its own menu.
+- **Session safety:** a refused Blender operator shows a message instead of ending VR. Malformed
+  hand-bridge packets are ignored on Python 3.11.
+- **Undo:** works for deleted or duplicated objects in the root collection and restores children.
+- **Menus:** the tool/step line was hidden behind buttons, sliders were overprinted, long titles
+  and messages were cut off, and the radial menu showed no messages. Menu drawing costs about
+  0.3 ms per eye instead of 4.5 ms. Menu icons are no longer added to the user's .blend file.
+- **Desktop panel:** an invalid icon name broke the Mesh XR sidebar.
+- Removed unused code and about forty copies of the same menu code; planning documents moved to
+  `docs/archive`.
+
+Not verified: any physical headset, macOS or Windows graphics, or SteamVR hand tracking.
+
 ## v0.9.0 development — controller-drawn native Curves (unreleased)
 
 - Added a dominant-controller grip stroke workflow to the existing Shapes → Curve menu.
@@ -7,7 +35,7 @@
 - Creates a native editable 3D Bézier spline with smoothing, a 128-point cap and one existing XR Curve creation history entry.
 - Added scene/selection fingerprint checks, offhand cancellation, tracking-loss cancellation and neutral-input rearm.
 - Added Blender integration coverage for sampling, jitter filtering, stale-selection refusal, preview cancellation, Undo/Redo and .blend save/reopen.
-- **Not yet validated:** the new Blender integration test has not been run in this session; Blender 4.2/4.5/5.0/5.2 and Quest 3/SteamVR acceptance remain outstanding. This is draft branch code, not a release.
+- Blender integration tests pass on 4.2, 4.5, 5.0, 5.2 and 5.3; Quest 3/SteamVR acceptance remains outstanding. This is draft branch code, not a release.
 
 ## 0.8.5 completion branch — unreleased
 

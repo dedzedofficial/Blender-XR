@@ -282,11 +282,8 @@ def _patch_sliders():
         h, s, v = getattr(self, 'color_hsv',
                           colorsys.rgb_to_hsv(*tuple(settings.object_color[:3])))
         alpha = float(settings.object_color[3])
-        v056._draw_rect(self, shader, -.108, .135, .280, .026,
-                        (.015, .025, .04, .99), .0020)
-        v056._draw_text(self, shader,
-                        'HSV {} {} {}'.format(round(h * 360), round(s * 100),
-                                             round(v * 100)), -.105, .153, .0022)
+        drawing.draw_summary(self, shader, 'HSV {} {} {}'.format(
+            round(h * 360), round(s * 100), round(v * 100)), tuple(settings.object_color))
         v056._draw_slider(self, shader, 'HUE', .117, h,
                           lambda val: (*colorsys.hsv_to_rgb(val, 1, 1), alpha))
         v056._draw_slider(self, shader, 'SAT', .065, s,

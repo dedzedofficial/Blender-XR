@@ -12,7 +12,7 @@ import bpy
 from bpy.props import StringProperty
 from mathutils import Vector
 
-from . import menus, v075_features
+from . import menus
 
 
 # Each page has at most twelve 2-column VR buttons, leaving the bottom status

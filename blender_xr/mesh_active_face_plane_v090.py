@@ -8,7 +8,6 @@ object transforms are replaced.
 """
 import math
 
-import bmesh
 import bpy
 from bpy.props import EnumProperty
 from mathutils import Vector

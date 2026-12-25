@@ -84,7 +84,8 @@ def solve_pose_chain(context, obj, drag, world_target):
     def tip():
         return chain[-1] @ tail
 
-    for _ in range(12):
+    # CCD converges slowly near a straight limb; this is plain arithmetic.
+    for _ in range(80):
         if (tip() - target).length <= .001:
             break
         moved = False

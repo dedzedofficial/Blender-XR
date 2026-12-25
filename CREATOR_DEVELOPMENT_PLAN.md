@@ -8,9 +8,9 @@
 **Scope:** PC-connected Blender XR authoring using native Blender data, not a replacement engine.
 
 This document is a **live ordering and acceptance plan** for the capabilities the
-creator wants. It complements [the detailed v0.8 implementation plan](V0_8_PLAN.md),
+creator wants. It complements [the detailed v0.8 implementation plan](docs/archive/V0_8_PLAN.md),
 [the original roadmap](ROADMAP.md) and
-[the v0.8 tracking/input audit](V0_8_SYSTEM_AUDIT_AND_INPUT_PLAN.md).
+[the v0.8 tracking/input audit](docs/archive/V0_8_SYSTEM_AUDIT_AND_INPUT_PLAN.md).
 It does not silently reopen features deliberately excluded from v0.8.
 
 ## 1. What the code actually contains

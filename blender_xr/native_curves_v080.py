@@ -8,9 +8,9 @@ mesh or uncommitted curve data is created while a command is armed.
 import math
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Vector
 
-from . import actions, input_ownership_v080, menus, mesh, v065
+from . import input_ownership_v080, menus, mesh, v065
 
 _MAIN = 'XR_CURVE_MAIN'
 _HANDLES = 'XR_CURVE_HANDLES'

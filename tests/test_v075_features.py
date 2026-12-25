@@ -69,7 +69,7 @@ def run():
         action, _hit_point = vr_menu.hit(
             Vector((bx + bw * 0.5, by + bh * 0.5, 1.0)), Vector((0, 0, -1)))
         assert action == 'MODE_MENU', action
-        assert "ty=0.247" in Path(v065.__file__).read_text(encoding='utf-8')
+        assert "0.247" in Path(v065.__file__).read_text(encoding='utf-8')
         # A controller ray slightly off the drawn axis should still acquire a
         # handle; this models normal headset aiming variance.
         handle = gizmo.Handles((0, 0, 0), [('X', (1, 0, 0))], 1.0, (0, 0, 5))

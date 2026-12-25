@@ -76,18 +76,7 @@ def _patch_material_history():
 
 
 def _draw_text(menu, shader, label, x, y, pixel=0.0023):
-    points = []
-    for i, char in enumerate(label.upper()):
-        for row, line in enumerate(drawing.FONT.get(char, drawing.FONT[' '])):
-            for col, value in enumerate(line):
-                if value != '1':
-                    continue
-                for px, py in drawing.rectangle_points(
-                        x + i * 6 * pixel + col * pixel,
-                        y - row * pixel, pixel * 0.86, pixel * 0.86):
-                    points.append(menu.world(px, py, 0.0021))
-    if points:
-        drawing.draw_batch(shader, 'TRIS', points, (0.88, 0.95, 1, 1))
+    drawing.draw_text(menu, shader, label, x, y, pixel, 0.0021)
 
 
 def _draw_rect(menu, shader, x, y, w, h, color, depth=0.0019):
@@ -96,7 +85,7 @@ def _draw_rect(menu, shader, x, y, w, h, color, depth=0.0019):
 
 
 def _draw_slider(menu, shader, label, y, value, color_at):
-    _draw_text(menu, shader, label, -0.174, y + 0.030, 0.0022)
+    _draw_text(menu, shader, label, -0.200, y + 0.030, 0.0022)
     track_y = y + 0.010
     track_h = 0.022
     segments = 32
@@ -139,8 +128,8 @@ def _patch_menu_sliders():
         hue, saturation, lightness = hsl
         alpha = float(settings.object_color[3])
         # Cover the RGB summary from the generic renderer with the useful HSL values.
-        _draw_rect(self, shader, -0.108, 0.135, 0.280, 0.026, (0.015, 0.025, 0.04, 0.99), 0.0020)
-        _draw_text(self, shader, materials.hsl_summary(hsl, is_hsl=True), -0.105, 0.153, 0.00225)
+        drawing.draw_summary(self, shader, materials.hsl_summary(hsl, is_hsl=True),
+                             tuple(settings.object_color))
         _draw_slider(self, shader, 'HUE', 0.117, hue,
                      lambda value: materials.color_from_hsl(value, 1.0, 0.5, alpha))
         _draw_slider(self, shader, 'SAT', 0.065, saturation,

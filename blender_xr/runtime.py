@@ -4,6 +4,7 @@ import time
 import bpy
 from mathutils import Matrix, Vector, Quaternion
 from . import actions, drawing, mesh, gestures, primitives, project, gizmo
+from .transforms import matrix_changed, uniform_scaled
 
 CURRENT = None
 PENDING = False
@@ -91,21 +92,6 @@ def turn_view(state, angle, base_origin, pivot=None):
     relative = Vector(state.viewer_pose_location if pivot is None else pivot) - Vector(base_origin) - offset
     state.navigation_location = offset + relative - turn @ relative
     state.navigation_rotation = turn @ Quaternion(state.navigation_rotation)
-
-
-def matrix_changed(first, second, epsilon=1e-8):
-    return any(abs(first[row][column]-second[row][column]) > epsilon
-               for row in range(4) for column in range(4))
-
-
-def uniform_scaled(matrix, factor):
-    """Uniformly scale an object's local basis while keeping its world origin fixed."""
-    result = matrix.copy()
-    for row in range(3):
-        for column in range(3):
-            result[row][column] = matrix[row][column] * factor
-    result.translation = matrix.translation
-    return result
 
 
 def two_hand_scaled(matrix, start_midpoint, midpoint, factor):

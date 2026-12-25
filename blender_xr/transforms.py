@@ -16,21 +16,6 @@ def uniform_scaled(matrix, factor):
     return result
 
 
-def object_history_entry(obj, before):
-    after = obj.matrix_world.copy()
-    if not matrix_changed(before, after):
-        return None
-    return ('OBJECT', obj.name, None, before, after)
-
-
-def ensure_object_transformable(obj):
-    if not obj or obj.type != 'MESH':
-        raise ValueError('Select a mesh object first')
-    if obj.library or obj.parent or obj.constraints:
-        raise ValueError('Object transforms require a local unparented object without constraints')
-    return obj
-
-
 def ensure_idle(runtime):
     if runtime.transaction or runtime.grab or runtime.air_grab or runtime.axis_move:
         raise ValueError('Finish or cancel the current operation first')
